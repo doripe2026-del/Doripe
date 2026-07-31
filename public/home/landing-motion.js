@@ -62,7 +62,9 @@ export function initLandingMotion(documentRef = document, windowRef = window) {
     observer.observe(scene);
   });
   scenes.forEach((scene) => {
-    const handleAnimationEnd = () => {
+    const terminal = scene.querySelector?.("[data-motion-terminal]");
+    const handleAnimationEnd = (event) => {
+      if (event.target !== terminal || event.animationName !== terminal.dataset.motionTerminal) return;
       if (completed.get(scene)) return;
       completed.set(scene, true);
       applySceneState(scene, "final");

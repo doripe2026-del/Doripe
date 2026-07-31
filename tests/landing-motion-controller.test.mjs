@@ -26,6 +26,52 @@ test("a completed visible scene remains in its final state", () => {
   assert.equal(resolveSceneState({ visible: true, reducedMotion: false, completed: true }), "final");
 });
 
+test("only the designated terminal animation completes a visible scene", () => {
+  const animationListeners = new Set();
+  const terminal = { dataset: { motionTerminal: "replaceOnePlace" } };
+  const earlierChild = {};
+  let observer;
+  const scene = {
+    dataset: {},
+    querySelector(selector) {
+      assert.equal(selector, "[data-motion-terminal]");
+      return terminal;
+    },
+    addEventListener(type, listener) {
+      if (type === "animationend") animationListeners.add(listener);
+    },
+    removeEventListener(type, listener) {
+      if (type === "animationend") animationListeners.delete(listener);
+    },
+  };
+  const media = { matches: false, addEventListener() {}, removeEventListener() {} };
+  const documentRef = {
+    querySelectorAll(selector) {
+      if (selector === "[data-motion-scene]") return [scene];
+      if (selector === "[data-motion-scene] img") return [];
+      return [];
+    },
+  };
+  const windowRef = {
+    matchMedia: () => media,
+    IntersectionObserver: class {
+      constructor(callback) {
+        observer = { callback, observe() {}, disconnect() {} };
+        return observer;
+      }
+    },
+  };
+
+  const controller = initLandingMotion(documentRef, windowRef);
+  observer.callback([{ target: scene, isIntersecting: true }]);
+  const handleAnimationEnd = [...animationListeners][0];
+  handleAnimationEnd({ target: earlierChild, animationName: "reasonEnter" });
+  assert.equal(scene.dataset.motionState, "playing");
+  handleAnimationEnd({ target: terminal, animationName: "replaceOnePlace" });
+  assert.equal(scene.dataset.motionState, "final");
+  controller.destroy();
+});
+
 test("missing IntersectionObserver keeps every scene in its useful final state", () => {
   const firstScene = { dataset: { motionState: "paused" } };
   const secondScene = { dataset: { motionState: "paused" } };

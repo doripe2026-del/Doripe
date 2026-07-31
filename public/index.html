@@ -65,7 +65,7 @@
     <div id="landingMotionHero" class="product-scene landing-motion landing-motion--hero" data-product-scene data-motion-scene data-motion-state="final" role="img" aria-label="사진에서 장소를 발견하고, 한 곳을 고른 뒤 오늘의 코스를 확인하는 화면">
       <figure class="hero-device hero-device--discover" data-motion-layer data-product-step="discover"><img src="/img/landing-motion/hero-discover-feed.avif" width="590" height="1278" loading="eager" decoding="async" fetchpriority="high" alt="" /><figcaption>사진으로 발견</figcaption></figure>
       <figure class="hero-device hero-device--anchor" data-motion-layer data-product-step="anchor"><img src="/img/landing-motion/campaign-activity.avif" width="1000" height="750" loading="eager" decoding="async" alt="" /><figcaption>가고 싶은 곳 선택</figcaption></figure>
-      <figure class="hero-device hero-device--route" data-motion-layer data-product-step="route"><img src="/img/landing-motion/c5-route-view.avif" width="590" height="1275" loading="eager" decoding="async" alt="" /><figcaption>오늘의 순서 확인</figcaption></figure>
+      <figure class="hero-device hero-device--route" data-motion-layer data-motion-terminal="heroDeviceEnter" data-product-step="route"><img src="/img/landing-motion/c5-route-view.avif" width="590" height="1275" loading="eager" decoding="async" alt="" /><figcaption>오늘의 순서 확인</figcaption></figure>
     </div>
   </section>
 
@@ -78,7 +78,7 @@
     <div id="motionSceneDiscovery" class="product-scene landing-motion landing-motion--discovery" data-product-scene data-motion-scene data-motion-state="final" role="img" aria-label="사진 피드에서 분위기에 맞는 장소를 발견하는 화면">
       <figure class="discovery-phone" data-motion-layer><img src="/img/landing-motion/hero-discover-feed.avif" width="590" height="1278" loading="lazy" decoding="async" alt="" /></figure>
       <figure class="discovery-selection" data-motion-layer><img src="/img/landing-motion/campaign-alley.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><figcaption><strong>연남의 오후</strong><span>산책 · 조용한 골목</span></figcaption></figure>
-      <p class="scene-note" data-motion-layer>사진을 보다가<br />마음에 드는 곳을 고릅니다</p>
+      <p class="scene-note" data-motion-layer data-motion-terminal="noteReveal">사진을 보다가<br />마음에 드는 곳을 고릅니다</p>
     </div>
   </section>
 
@@ -89,7 +89,7 @@
       <p data-protected-copy="verify-text">사람이 직접 검토한 장소 안에서만 취향에 맞는 후보를 찾습니다.</p>
     </div>
     <div id="motionSceneVerification" class="product-scene landing-motion landing-motion--verification" data-product-scene data-motion-scene data-motion-state="final" data-verification="human" role="img" aria-label="사람이 최근 검토한 장소 정보를 확인하는 화면">
-      <div class="review-sheet" data-motion-layer><div class="review-sheet__top"><strong>사람이 확인한 장소</strong><span>최근 검토</span></div><ul><li><img src="/img/landing-motion/campaign-restaurant.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><strong>한 끼의 온도</strong><span>식사 · 데이트</span></div><b>확인</b></li><li><img src="/img/landing-motion/campaign-cafe.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><strong>창가의 오후</strong><span>카페 · 대화</span></div><b>확인</b></li><li><img src="/img/landing-motion/campaign-activity.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><strong>느린 전시</strong><span>전시 · 혼자</span></div><b>확인</b></li></ul></div>
+      <div class="review-sheet" data-motion-layer data-motion-terminal="reviewRise"><div class="review-sheet__top"><strong>사람이 확인한 장소</strong><span>최근 검토</span></div><ul><li><img src="/img/landing-motion/campaign-restaurant.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><strong>한 끼의 온도</strong><span>식사 · 데이트</span></div><b>확인</b></li><li><img src="/img/landing-motion/campaign-cafe.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><strong>창가의 오후</strong><span>카페 · 대화</span></div><b>확인</b></li><li><img src="/img/landing-motion/campaign-activity.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><strong>느린 전시</strong><span>전시 · 혼자</span></div><b>확인</b></li></ul></div>
     </div>
   </section>
 
@@ -101,7 +101,7 @@
     </div>
     <div id="motionSceneRoute" class="product-scene landing-motion landing-motion--route" data-product-scene data-motion-scene data-motion-state="final" role="img" aria-label="세 장소의 방문 순서가 한 코스로 정리된 화면">
       <figure class="route-phone" data-motion-layer><img src="/img/landing-motion/c5-route-view.avif" width="590" height="1275" loading="lazy" decoding="async" alt="" /></figure>
-      <ol class="route-list" aria-hidden="true"><li data-route-item="1" data-motion-layer><img src="/img/landing-motion/campaign-restaurant.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><b>1</b><strong>한 끼의 온도</strong><span>식사</span></div></li><li data-route-item="2" data-motion-layer><img src="/img/landing-motion/campaign-cafe.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><b>2</b><strong>창가의 오후</strong><span>카페</span></div></li><li data-route-item="3" data-motion-layer><img src="/img/landing-motion/campaign-activity.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><b>3</b><strong>느린 전시</strong><span>전시</span></div></li></ol>
+      <ol class="route-list" aria-hidden="true"><li data-route-item="1" data-motion-layer><img src="/img/landing-motion/campaign-restaurant.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><b>1</b><strong>한 끼의 온도</strong><span>식사</span></div></li><li data-route-item="2" data-motion-layer><img src="/img/landing-motion/campaign-cafe.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><b>2</b><strong>창가의 오후</strong><span>카페</span></div></li><li data-route-item="3" data-motion-layer data-motion-terminal="routeCardEnter"><img src="/img/landing-motion/campaign-activity.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><b>3</b><strong>느린 전시</strong><span>전시</span></div></li></ol>
     </div>
   </section>
 
@@ -113,7 +113,7 @@
     </div>
     <div id="motionSceneReplacement" class="product-scene landing-motion landing-motion--replacement" data-product-scene data-motion-scene data-motion-state="final" role="img" aria-label="코스의 한 장소만 교체하고 나머지 동선을 유지하는 화면">
       <div class="replacement-reason" data-motion-layer data-replacement-reason="분위기가 안 맞아요">“분위기가 안 맞아요”</div>
-      <ol class="replacement-route" aria-hidden="true"><li data-route-item="1" data-motion-layer><img src="/img/landing-motion/campaign-restaurant.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><b>1</b><strong>한 끼의 온도</strong></div></li><li class="replacement-target" data-route-item="2" data-replace-target="true" data-motion-layer><img class="replace-from" src="/img/landing-motion/campaign-cafe.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><img class="replace-to" src="/img/landing-motion/campaign-alley.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><b>2</b><strong>연남의 오후</strong></div></li><li data-route-item="3" data-motion-layer><img src="/img/landing-motion/campaign-activity.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><b>3</b><strong>느린 전시</strong></div></li></ol>
+      <ol class="replacement-route" aria-hidden="true"><li data-route-item="1" data-motion-layer><img src="/img/landing-motion/campaign-restaurant.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><b>1</b><strong>한 끼의 온도</strong></div></li><li class="replacement-target" data-route-item="2" data-replace-target="true" data-motion-layer data-motion-terminal="replaceOnePlace"><img class="replace-from" src="/img/landing-motion/campaign-cafe.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><img class="replace-to" src="/img/landing-motion/campaign-alley.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><b>2</b><strong>연남의 오후</strong></div></li><li data-route-item="3" data-motion-layer><img src="/img/landing-motion/campaign-activity.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><b>3</b><strong>느린 전시</strong></div></li></ol>
       <p class="replacement-kept" data-motion-layer>1번과 3번은 그대로</p>
     </div>
   </section>
