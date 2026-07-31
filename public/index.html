@@ -62,55 +62,60 @@
       </ul>
       <a href="/notify" data-cta-location="hero" class="primary-cta group">알림신청</a>
     </div>
-    <div id="landingMotionHero" class="product-scene hero-scene" data-product-scene data-motion-scene data-motion-state="final" role="img" aria-label="사진에서 시작해 오늘의 코스로 이어지는 Doripe 화면">
-      <figure class="support-device support-device-left"><img src="/img/landing-motion/campaign-restaurant.avif" width="1000" height="750" loading="eager" decoding="async" alt="" /></figure>
-      <figure class="main-device"><img src="/img/landing-motion/hero-discover-feed.avif" width="590" height="1278" loading="eager" decoding="async" fetchpriority="high" alt="" /></figure>
-      <figure class="support-device support-device-right"><img src="/img/landing-motion/campaign-activity.avif" width="1000" height="750" loading="eager" decoding="async" alt="" /></figure>
+    <div id="landingMotionHero" class="product-scene landing-motion landing-motion--hero" data-product-scene data-motion-scene data-motion-state="final" role="img" aria-label="사진에서 장소를 발견하고, 한 곳을 고른 뒤 오늘의 코스를 확인하는 화면">
+      <figure class="hero-device hero-device--discover" data-motion-layer data-product-step="discover"><img src="/img/landing-motion/hero-discover-feed.avif" width="590" height="1278" loading="eager" decoding="async" fetchpriority="high" alt="" /><figcaption>사진으로 발견</figcaption></figure>
+      <figure class="hero-device hero-device--anchor" data-motion-layer data-product-step="anchor"><img src="/img/landing-motion/campaign-activity.avif" width="1000" height="750" loading="eager" decoding="async" alt="" /><figcaption>가고 싶은 곳 선택</figcaption></figure>
+      <figure class="hero-device hero-device--route" data-motion-layer data-product-step="route"><img src="/img/landing-motion/c5-route-view.avif" width="590" height="1275" loading="eager" decoding="async" alt="" /><figcaption>오늘의 순서 확인</figcaption></figure>
     </div>
   </section>
 
   <section id="discoverySection" class="product-section">
-    <div class="section-copy">
+    <div class="product-copy section-copy">
       <p data-protected-copy="discover-kicker" class="section-kicker">DISCOVER</p>
       <h2 data-protected-copy="discover-title">검색어보다, 끌리는 장면부터.</h2>
       <p data-protected-copy="discover-text">사진과 영상을 넘겨보며 분위기로 장소를 발견하세요.</p>
     </div>
-    <div id="motionSceneDiscovery" class="product-scene discovery-scene" data-product-scene data-motion-scene data-motion-state="final" role="img" aria-label="사진과 영상으로 장소를 발견하는 Doripe 화면">
-      <figure class="main-device"><img src="/img/landing-motion/hero-discover-feed.avif" width="590" height="1278" loading="lazy" decoding="async" alt="" /></figure>
-      <figure class="scene-photo"><img src="/img/landing-motion/campaign-alley.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><figcaption>연남의 오후</figcaption></figure>
+    <div id="motionSceneDiscovery" class="product-scene landing-motion landing-motion--discovery" data-product-scene data-motion-scene data-motion-state="final" role="img" aria-label="사진 피드에서 분위기에 맞는 장소를 발견하는 화면">
+      <figure class="discovery-phone" data-motion-layer><img src="/img/landing-motion/hero-discover-feed.avif" width="590" height="1278" loading="lazy" decoding="async" alt="" /></figure>
+      <figure class="discovery-selection" data-motion-layer><img src="/img/landing-motion/campaign-alley.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><figcaption><strong>연남의 오후</strong><span>산책 · 조용한 골목</span></figcaption></figure>
+      <p class="scene-note" data-motion-layer>사진을 보다가<br />마음에 드는 곳을 고릅니다</p>
     </div>
   </section>
 
   <section id="verificationSection" class="product-section section-reverse">
-    <div class="section-copy">
+    <div class="product-copy section-copy">
       <p data-protected-copy="verify-kicker" class="section-kicker">HUMAN CHECKED</p>
       <h2 data-protected-copy="verify-title">AI가 아무 곳이나 고르지 않아요.</h2>
       <p data-protected-copy="verify-text">사람이 직접 검토한 장소 안에서만 취향에 맞는 후보를 찾습니다.</p>
     </div>
-    <div id="motionSceneNearby" class="product-scene verification-scene" data-product-scene data-motion-scene data-motion-state="final" role="img" aria-label="사람이 확인한 장소 후보를 살펴보는 Doripe 화면">
-      <figure class="main-device"><img src="/img/landing-motion/c5-route-view.avif" width="590" height="1275" loading="lazy" decoding="async" alt="" /></figure>
-      <ul class="checked-list" aria-hidden="true"><li>사진과 정보 확인</li><li>장소 맥락 검토</li><li>코스 후보로 연결</li></ul>
+    <div id="motionSceneVerification" class="product-scene landing-motion landing-motion--verification" data-product-scene data-motion-scene data-motion-state="final" data-verification="human" role="img" aria-label="사람이 최근 검토한 장소 정보를 확인하는 화면">
+      <div class="review-sheet" data-motion-layer><div class="review-sheet__top"><strong>사람이 확인한 장소</strong><span>최근 검토</span></div><ul><li><img src="/img/landing-motion/campaign-restaurant.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><strong>한 끼의 온도</strong><span>식사 · 데이트</span></div><b>확인</b></li><li><img src="/img/landing-motion/campaign-cafe.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><strong>창가의 오후</strong><span>카페 · 대화</span></div><b>확인</b></li><li><img src="/img/landing-motion/campaign-activity.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><strong>느린 전시</strong><span>전시 · 혼자</span></div><b>확인</b></li></ul></div>
     </div>
   </section>
 
   <section id="routeSection" class="product-section">
-    <div class="section-copy">
+    <div class="product-copy section-copy">
       <p data-protected-copy="route-kicker" class="section-kicker">BUILD YOUR DAY</p>
       <h2 data-protected-copy="route-title">한 곳을 고르면, 하루가 이어져요.</h2>
       <p data-protected-copy="route-text">선택한 장소를 기준으로 식당, 전시, 산책, 체험을 이동 동선에 맞게 연결합니다.</p>
     </div>
-    <div id="motionSceneCourse" class="product-scene route-scene" data-product-scene data-motion-scene data-motion-state="final" role="img" aria-label="장소가 하루의 코스로 연결되는 Doripe 화면">
-      <ol class="route-stops" aria-hidden="true"><li><img src="/img/landing-motion/campaign-restaurant.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><span>식당</span></li><li><img src="/img/landing-motion/campaign-cafe.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><span>카페</span></li><li><img src="/img/landing-motion/campaign-activity.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><span>체험</span></li></ol>
+    <div id="motionSceneRoute" class="product-scene landing-motion landing-motion--route" data-product-scene data-motion-scene data-motion-state="final" role="img" aria-label="세 장소의 방문 순서가 한 코스로 정리된 화면">
+      <figure class="route-phone" data-motion-layer><img src="/img/landing-motion/c5-route-view.avif" width="590" height="1275" loading="lazy" decoding="async" alt="" /></figure>
+      <ol class="route-list" aria-hidden="true"><li data-route-item="1" data-motion-layer><img src="/img/landing-motion/campaign-restaurant.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><b>1</b><strong>한 끼의 온도</strong><span>식사</span></div></li><li data-route-item="2" data-motion-layer><img src="/img/landing-motion/campaign-cafe.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><b>2</b><strong>창가의 오후</strong><span>카페</span></div></li><li data-route-item="3" data-motion-layer><img src="/img/landing-motion/campaign-activity.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><b>3</b><strong>느린 전시</strong><span>전시</span></div></li></ol>
     </div>
   </section>
 
   <section id="replacementSection" class="product-section section-reverse">
-    <div class="section-copy">
+    <div class="product-copy section-copy">
       <p data-protected-copy="swap-kicker" class="section-kicker">CHANGE ONE</p>
       <h2 data-protected-copy="swap-title">마음에 안 드는 곳만 바꾸세요.</h2>
       <p data-protected-copy="swap-text">코스 전체를 다시 만들 필요 없이 한 장소만 바꾸고, Doripe가 그 이유를 기억합니다.</p>
     </div>
-    <div class="replacement-card" aria-hidden="true"><div><span>2</span><strong>창가의 오후</strong><small>카페 · 도보 6분</small></div><button type="button" tabindex="-1">다른 장소 보기</button><div class="replacement-option"><img src="/img/landing-motion/campaign-cafe.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><span>대신 이곳은 어때요?</span></div></div>
+    <div id="motionSceneReplacement" class="product-scene landing-motion landing-motion--replacement" data-product-scene data-motion-scene data-motion-state="final" role="img" aria-label="코스의 한 장소만 교체하고 나머지 동선을 유지하는 화면">
+      <div class="replacement-reason" data-motion-layer data-replacement-reason="분위기가 안 맞아요">“분위기가 안 맞아요”</div>
+      <ol class="replacement-route" aria-hidden="true"><li data-route-item="1" data-motion-layer><img src="/img/landing-motion/campaign-restaurant.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><b>1</b><strong>한 끼의 온도</strong></div></li><li class="replacement-target" data-route-item="2" data-replace-target="true" data-motion-layer><img class="replace-from" src="/img/landing-motion/campaign-cafe.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><img class="replace-to" src="/img/landing-motion/campaign-alley.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><b>2</b><strong>연남의 오후</strong></div></li><li data-route-item="3" data-motion-layer><img src="/img/landing-motion/campaign-activity.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><b>3</b><strong>느린 전시</strong></div></li></ol>
+      <p class="replacement-kept" data-motion-layer>1번과 3번은 그대로</p>
+    </div>
   </section>
 </main>
 

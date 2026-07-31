@@ -1,5 +1,5 @@
-export function resolveSceneState({ visible, reducedMotion }) {
-  if (reducedMotion) return "final";
+export function resolveSceneState({ visible, reducedMotion, completed = false }) {
+  if (reducedMotion || completed) return "final";
   return visible ? "playing" : "paused";
 }
 
@@ -16,8 +16,10 @@ export function initLandingMotion(documentRef = document, windowRef = window) {
   const scenes = [...documentRef.querySelectorAll("[data-motion-scene]")];
   const images = [...documentRef.querySelectorAll("[data-motion-scene] img")];
   const visibility = new Map(scenes.map((scene) => [scene, false]));
+  const completed = new Map(scenes.map((scene) => [scene, false]));
   const media = windowRef.matchMedia("(prefers-reduced-motion: reduce)");
   const imageErrorHandlers = new Map();
+  const animationEndHandlers = new Map();
   const supportsIntersectionObserver = typeof windowRef.IntersectionObserver === "function";
 
   const updateAll = () => {
@@ -29,6 +31,7 @@ export function initLandingMotion(documentRef = document, windowRef = window) {
       applySceneState(scene, resolveSceneState({
         visible: visibility.get(scene),
         reducedMotion: media.matches,
+        completed: completed.get(scene),
       }));
     });
   };
@@ -40,6 +43,7 @@ export function initLandingMotion(documentRef = document, windowRef = window) {
           applySceneState(entry.target, resolveSceneState({
             visible: entry.isIntersecting,
             reducedMotion: media.matches,
+            completed: completed.get(entry.target),
           }));
         }
       }, { threshold: 0.2 })
@@ -53,8 +57,18 @@ export function initLandingMotion(documentRef = document, windowRef = window) {
     applySceneState(scene, resolveSceneState({
       visible: visibility.get(scene),
       reducedMotion: media.matches,
+      completed: completed.get(scene),
     }));
     observer.observe(scene);
+  });
+  scenes.forEach((scene) => {
+    const handleAnimationEnd = () => {
+      if (completed.get(scene)) return;
+      completed.set(scene, true);
+      applySceneState(scene, "final");
+    };
+    animationEndHandlers.set(scene, handleAnimationEnd);
+    scene.addEventListener?.("animationend", handleAnimationEnd);
   });
   images.forEach((image) => {
     const handleError = () => markImageMissing(image);
@@ -70,6 +84,9 @@ export function initLandingMotion(documentRef = document, windowRef = window) {
       media.removeEventListener?.("change", updateAll);
       imageErrorHandlers.forEach((handleError, image) => {
         image.removeEventListener("error", handleError);
+      });
+      animationEndHandlers.forEach((handleAnimationEnd, scene) => {
+        scene.removeEventListener?.("animationend", handleAnimationEnd);
       });
     },
   };

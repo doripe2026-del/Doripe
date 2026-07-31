@@ -13,13 +13,17 @@ test("applySceneState updates only the scene state attribute", () => {
 });
 
 test("reduced motion always resolves to the final state", () => {
-  assert.equal(resolveSceneState({ visible: true, reducedMotion: true }), "final");
-  assert.equal(resolveSceneState({ visible: false, reducedMotion: true }), "final");
+  assert.equal(resolveSceneState({ visible: true, reducedMotion: true, completed: false }), "final");
+  assert.equal(resolveSceneState({ visible: false, reducedMotion: true, completed: false }), "final");
 });
 
 test("visible scenes play and offscreen scenes pause", () => {
-  assert.equal(resolveSceneState({ visible: true, reducedMotion: false }), "playing");
-  assert.equal(resolveSceneState({ visible: false, reducedMotion: false }), "paused");
+  assert.equal(resolveSceneState({ visible: true, reducedMotion: false, completed: false }), "playing");
+  assert.equal(resolveSceneState({ visible: false, reducedMotion: false, completed: false }), "paused");
+});
+
+test("a completed visible scene remains in its final state", () => {
+  assert.equal(resolveSceneState({ visible: true, reducedMotion: false, completed: true }), "final");
 });
 
 test("missing IntersectionObserver keeps every scene in its useful final state", () => {

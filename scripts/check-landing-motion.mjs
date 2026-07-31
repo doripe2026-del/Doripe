@@ -8,6 +8,7 @@ function assert(condition, message) {
 const requiredFiles = [
   "public/home/index.html",
   "public/index.html",
+  "public/home/product-landing.css",
   "public/home/landing-motion.css",
   "public/home/landing-motion.js",
   "scripts/serve-landing.mjs",
@@ -17,16 +18,11 @@ const requiredFiles = [
 ];
 
 const requiredAssets = [
-  "public/img/landing-motion/course-map-background.jpg",
   "public/img/landing-motion/c5-route-view.avif",
   "public/img/landing-motion/campaign-restaurant.avif",
   "public/img/landing-motion/campaign-cafe.avif",
   "public/img/landing-motion/campaign-activity.avif",
   "public/img/landing-motion/campaign-alley.avif",
-  "public/img/landing-motion/profile-friend-01.avif",
-  "public/img/landing-motion/profile-friend-02.avif",
-  "public/img/landing-motion/profile-curator-01.avif",
-  "public/img/landing-motion/profile-curator-02.avif",
 ];
 
 for (const file of [...requiredFiles, ...requiredAssets]) {
@@ -34,7 +30,7 @@ for (const file of [...requiredFiles, ...requiredAssets]) {
 }
 
 const assetBytes = requiredAssets.reduce((total, file) => total + statSync(file).size, 0);
-assert(assetBytes < 1_500_000, `new motion assets exceed 1.5MB (${assetBytes} bytes)`);
+assert(assetBytes < 1_500_000, `motion assets exceed 1.5MB (${assetBytes} bytes)`);
 
 const home = readFileSync("public/home/index.html", "utf8");
 const mirror = readFileSync("public/index.html", "utf8");
@@ -45,6 +41,7 @@ const packageJson = JSON.parse(readFileSync("package.json", "utf8"));
 
 assert(home === mirror, "public/index.html must mirror public/home/index.html");
 assertProtectedLandingSurface(home);
+assert(home.includes('/home/product-landing.css'), "missing product landing stylesheet");
 assert(home.includes('/home/landing-motion.css'), "missing motion stylesheet");
 assert(home.includes('/home/landing-motion.js'), "missing motion controller");
 
@@ -57,7 +54,7 @@ for (const command of ["npm run test:landing-motion", "npm run check:landing-mot
 const motionMarkup = home.slice(home.indexOf('id="landingMotionHero"'), home.indexOf("</main>"));
 const lowerMotionMarkup = home.slice(home.indexOf('id="motionSceneDiscovery"'), home.indexOf("</main>"));
 const imageTags = [...motionMarkup.matchAll(/<img\b[^>]*>/g)].map((match) => match[0]);
-assert(imageTags.length >= 20, "motion scenes do not contain the complete photo set");
+assert(imageTags.length >= 15, "product demonstrations need the complete photo set");
 for (const tag of imageTags) {
   assert(/src="\/img\/landing-motion\/[^\"]+\.avif"/.test(tag), `motion image is not optimized: ${tag}`);
   assert(/decoding="async"/.test(tag), `motion image must decode asynchronously: ${tag}`);
@@ -70,53 +67,34 @@ assert(
   "primary hero screen must be prioritized",
 );
 
-for (const sceneId of ["landingMotionHero", "motionSceneDiscovery", "motionSceneNearby", "motionSceneCourse"]) {
+for (const sceneId of ["landingMotionHero", "motionSceneDiscovery", "motionSceneVerification", "motionSceneRoute", "motionSceneReplacement"]) {
   assert(
     new RegExp(`id="${sceneId}"[\\s\\S]{0,220}?data-motion-state="final"`).test(home),
     `${sceneId} must expose a no-JavaScript final state`,
   );
 }
 
-for (const marker of [
-  'class="hero-feed-screen"',
-  'class="hero-photo-expansion',
-  'class="discovery-place-photo"',
-  'class="photo-engagement"',
-  'class="nearby-c5-screen"',
-  'class="nearby-place-grid"',
-  'class="nearby-course-tray"',
-  'class="folder-route-line"',
-  'class="day-folder"',
-  'class="course-reaction ',
-]) {
-  assert(home.includes(marker), `motion markup missing ${marker}`);
+assert((motionMarkup.match(/class="hero-device/g) ?? []).length === 3, "hero needs three product screens");
+assert((motionMarkup.match(/data-route-item=/g) ?? []).length === 6, "route and replacement need three places each");
+assert((motionMarkup.match(/data-replace-target="true"/g) ?? []).length === 1, "replacement needs one targeted place");
+assert(motionMarkup.includes('data-verification="human"'), "human review evidence is missing");
+assert(motionMarkup.includes("최근 검토"), "recent human review evidence is missing");
+assert(motionMarkup.includes('data-replacement-reason="분위기가 안 맞아요"'), "replacement reason is missing");
+
+for (const obsoleteMarker of ["profile-chip", "photo-engagement", "folder-route", "course-map-background.jpg", "course-reaction"]) {
+  assert(!motionMarkup.includes(obsoleteMarker), `obsolete social-folder motion remains: ${obsoleteMarker}`);
 }
-
-assert((home.match(/data-course-candidate="[123]"/g) ?? []).length === 3, "nearby scene must contain three candidates");
-assert((home.match(/class="photo-engagement__item"/g) ?? []).length === 3, "discovery needs three icon counters");
-assert((home.match(/class="folder-route-card/g) ?? []).length === 3, "course needs three routed place cards");
-assert((home.match(/class="course-reaction /g) ?? []).length === 5, "course needs five scattered reactions");
-
-const discoveryStart = home.indexOf('id="motionSceneDiscovery"');
-const discoveryEnd = home.indexOf('<div class="journey-copy', discoveryStart);
-const discovery = home.slice(discoveryStart, discoveryEnd);
-assert(!discovery.includes("댓글 96") && !discovery.includes("저장 312"), "discovery photo counters must be icon-only");
-
-const courseStart = home.indexOf('id="motionSceneCourse"');
-const courseEnd = home.indexOf('<div class="journey-copy', courseStart);
-const course = home.slice(courseStart, courseEnd);
-assert(!/navigation-handoff|navigation-marker|길찾기/.test(course), "course scene must end with the social folder, not navigation");
-assert(!/<(?:a|button|input|select)\b/i.test(course), "motion overlays must remain non-interactive");
 
 assert(css.includes("@media (max-width: 480px)"), "missing mobile motion rules");
 assert(css.includes("@media (max-width: 390px)"), "missing narrow-mobile motion rules");
 assert(css.includes("@media (prefers-reduced-motion: reduce)"), "missing reduced-motion rules");
 assert(!/font-size\s*:[^;}]*(?:vw|vh|vmin|vmax|cqw|cqh)/i.test(css), "motion font sizes must not scale with viewport width");
-assert(css.includes("@keyframes folderRouteDraw"), "folder route animation missing");
-assert(css.includes("@keyframes folderComplete"), "folder completion animation missing");
-assert(css.includes("@keyframes engagementPulse"), "photo engagement animation missing");
+assert(!/\binfinite\b/i.test(css), "motion animations must be finite");
+assert(!/gradient/i.test(css), "motion must not introduce gradients");
+assert(/animation:\s*replaceOnePlace\s+1\.8s[^;]*\s1\sboth/.test(css), "one-place replacement animation is missing");
 
 assert(motionJs.includes("IntersectionObserver"), "offscreen pause observer missing");
+assert(motionJs.includes("completed"), "completed scene state is missing");
 assert(motionJs.includes('applySceneState(scene, "final")'), "motion controller final-state fallback missing");
 assert(motionJs.includes("is-media-missing"), "media error fallback missing");
 assert(!motionJs.includes("fetch("), "landing motion must not call backend APIs");

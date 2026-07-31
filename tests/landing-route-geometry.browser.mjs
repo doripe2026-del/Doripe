@@ -8,7 +8,7 @@ import { basename, join } from "node:path";
 import { createLandingPreviewServer } from "../scripts/serve-landing.mjs";
 
 const VIEWPORTS = [1440, 900, 480, 430, 390, 360, 320];
-const SCENES = ["landingMotionHero", "motionSceneDiscovery", "motionSceneNearby", "motionSceneCourse"];
+const SCENES = ["landingMotionHero", "motionSceneDiscovery", "motionSceneVerification", "motionSceneRoute", "motionSceneReplacement"];
 const sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 function listen(server) {
@@ -192,7 +192,7 @@ try {
       const scenes = ${JSON.stringify(SCENES)}.map((id) => {
         const scene = document.getElementById(id);
         const box = scene.getBoundingClientRect();
-        const named = [...scene.querySelectorAll('.hero-photo-expansion, .discovery-place-photo, .nearby-place-card, .nearby-course-tray, .folder-route-card, .day-folder-back, .day-folder, .course-reaction')];
+        const named = [...scene.querySelectorAll('[data-motion-layer]')];
         return {
           id,
           box: { left: round(box.left), right: round(box.right), width: round(box.width) },
@@ -209,18 +209,6 @@ try {
           brokenImages: [...scene.querySelectorAll('img')].filter((image) => !image.complete || image.naturalWidth === 0).length,
         };
       });
-      const photo = document.querySelector('.discovery-place-photo').getBoundingClientRect();
-      const counters = [...document.querySelectorAll('.photo-engagement__item')].map((node) => {
-        const rect = node.getBoundingClientRect();
-        return {
-          inside: rect.left >= photo.left - 2 && rect.right <= photo.right + 2 && rect.top >= photo.top - 2 && rect.bottom <= photo.bottom + 2,
-          rect: { left: round(rect.left), right: round(rect.right), top: round(rect.top), bottom: round(rect.bottom) },
-          photo: { left: round(photo.left), right: round(photo.right), top: round(photo.top), bottom: round(photo.bottom) },
-        };
-      });
-      const routes = [...document.querySelectorAll('.folder-route-line path')];
-      const saveScene = document.querySelector('#motionSceneNearby').getBoundingClientRect();
-      const c5Screen = document.querySelector('.nearby-c5-screen').getBoundingClientRect();
       const lineCount = (selector) => {
         const element = document.querySelector(selector);
         const range = document.createRange();
@@ -231,7 +219,7 @@ try {
           .size;
       };
       const visibleTextOverflow = [...document.querySelectorAll(
-        '.hero-title, .hero-sub, .section-title, .chat-text, .journey-title, .journey-text, .cta-title, #finalCtaSection p'
+        'h1, h2, .hero-sub, .section-copy > p, #finalCtaSection p'
       )]
         .filter((element) => element.scrollWidth > element.clientWidth + 1)
         .map((element) => ({
@@ -244,24 +232,15 @@ try {
         width: innerWidth,
         pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         scenes,
-        counters,
-        c5WidthRatio: round(c5Screen.width / saveScene.width),
-        routeLength: round(routes.reduce((total, route) => total + route.getTotalLength(), 0)),
         typography: {
-          heroTitleLines: lineCount('.hero-title'),
-          finalTitleLines: lineCount('.cta-title'),
+          heroTitleLines: lineCount('h1'),
+          finalTitleLines: lineCount('#finalCtaSection h2'),
           visibleTextOverflow,
         },
       };
     })()`);
 
     assert.ok(report.pageOverflow <= 1, `page overflows by ${report.pageOverflow}px at ${width}px`);
-    assert.ok(
-      report.counters.every((counter) => counter.inside),
-      `engagement counter escaped the place photo at ${width}px (${JSON.stringify(report.counters)})`,
-    );
-    assert.ok(report.routeLength > 500, `folder route is missing at ${width}px`);
-    assert.ok(report.c5WidthRatio >= 0.38, `C5 screen is too small to read at ${width}px (${report.c5WidthRatio})`);
     if (width <= 480) {
       assert.ok(
         report.typography.heroTitleLines <= 2,
