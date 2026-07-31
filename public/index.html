@@ -158,13 +158,43 @@
       <h2 data-protected-copy="swap-title">별로인 곳만<br /> 쏙 바꾸세요.</h2>
       <p data-protected-copy="swap-text">코스는 그대로 두고, 마음에 들지 않는 장소만 다시 추천받을 수 있어요.</p>
     </div>
-    <div id="motionSceneReplacement" class="product-scene landing-motion landing-motion--replacement" data-product-scene data-motion-scene data-motion-state="final" role="img" aria-label="코스의 한 장소만 딸깍 교체하고 나머지 동선을 유지하는 화면">
-      <div class="outing-app replacement-app" data-motion-layer>
-        <div class="replacement-reason" data-motion-layer data-replacement-reason="조금 더 조용한 카페">카페는 조금 더 조용했으면 좋겠어</div>
-        <svg class="replacement-route-line" data-motion-layer viewBox="0 0 720 150" preserveAspectRatio="none" aria-hidden="true"><path data-motion-layer d="M8 92 C92 18 138 136 225 76 S364 126 460 68 S590 120 710 50" /></svg>
-        <ol class="replacement-route" aria-label="한 곳만 변경된 코스"><li data-route-item="1" data-motion-layer><img src="/img/landing-motion/campaign-restaurant.avif" width="800" height="1000" loading="lazy" decoding="async" alt="" /><div><b>1</b><strong>홍서방</strong><span>식사</span></div></li><li class="replacement-target" data-route-item="2" data-replace-target="true" data-motion-layer data-motion-terminal="replaceOnePlace"><div class="replace-media"><img class="replace-from" data-motion-layer src="/img/landing-motion/campaign-cafe.avif" width="750" height="1000" loading="lazy" decoding="async" alt="" /><img class="replace-to" data-motion-layer src="/img/landing-motion/campaign-activity.avif" width="750" height="1000" loading="lazy" decoding="async" alt="" /></div><div class="replace-copy"><b>2</b><span class="replace-from-name" data-motion-layer><strong>르니드 파티세리</strong><small>디저트 카페</small></span><span class="replace-to-name" data-motion-layer><strong>한옥 찻집</strong><small>차 · 조용함</small></span></div><em class="replace-complete" data-motion-layer>교체 완료 ✓</em></li><li data-route-item="3" data-motion-layer><img src="/img/landing-motion/campaign-alley.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><b>3</b><strong>성수 골목길</strong><span>산책</span></div></li></ol>
-        <aside class="replacement-phone-fragment" data-motion-layer aria-hidden="true"><small>코스 편집</small><ol><li><i>1</i><span></span></li><li class="is-new"><i>2</i><span></span></li><li><i>3</i><span></span></li></ol></aside>
-        <p class="replacement-kept" data-motion-layer>식사와 산책은 그대로 유지했어요</p>
+    <div id="motionSceneReplacement" class="product-scene landing-motion landing-motion--replacement" data-product-scene data-motion-scene data-motion-state="final" role="img" aria-label="채팅으로 원하는 분위기를 말하면 코스의 한 장소만 교체되는 화면">
+      <div class="outing-app outing-app--hero outing-app--replacement-chat" data-motion-layer>
+        <div class="hero-chat-stream replacement-chat-viewport">
+          <div class="replacement-chat-track" data-motion-layer>
+            <div class="replacement-turn replacement-turn--initial">
+              <p class="hero-request replacement-original-request" data-chat-turn="initial-request">성수에서 조용하게 데이트할<br />3시간 코스 짜줘 🙂</p>
+              <section class="hero-ai-message replacement-original-response" data-chat-turn="initial-response">
+                <p class="hero-ready">좋아! 코스를 만들었어 ✨</p>
+                <div class="hero-course">
+                  <div class="course-heading"><strong>성수 3시간 코스</strong></div>
+                  <ol class="compact-course">
+                    <li data-original-route-item="1"><img src="/img/landing-motion/campaign-restaurant.avif" width="800" height="1000" loading="lazy" decoding="async" alt="" /><div><b>12:30</b><strong>홍서방</strong><small>식사</small></div></li>
+                    <li data-original-route-item="2"><img src="/img/landing-motion/campaign-alley.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><b>14:00</b><strong>성수 골목길</strong><small>산책</small></div></li>
+                    <li data-original-route-item="3"><img src="/img/landing-motion/campaign-cafe.avif" width="750" height="1000" loading="lazy" decoding="async" alt="" /><div><b>14:40</b><strong>르니드 파티세리</strong><small>디저트</small></div></li>
+                  </ol>
+                  <footer><span>38,000원</span><span>도보 18분</span></footer>
+                </div>
+              </section>
+            </div>
+            <div class="replacement-turn replacement-turn--followup">
+              <p class="hero-request replacement-followup" data-chat-turn="change-request" data-motion-layer>마지막은 조금 더 따뜻한<br />분위기였으면 좋겠어</p>
+              <section class="hero-ai-message replacement-ai-message" data-chat-turn="change-response" data-motion-layer>
+                <p class="hero-ready replacement-ready" data-motion-layer>좋아! 마지막 장소만 바꿨어 ✨</p>
+                <div class="hero-course replacement-course">
+                  <div class="course-heading"><strong>성수 3시간 코스</strong></div>
+                  <ol class="compact-course replacement-course-list">
+                    <li data-route-item="1" data-preserved-place="true"><img src="/img/landing-motion/campaign-restaurant.avif" width="800" height="1000" loading="lazy" decoding="async" alt="" /><div><b>12:30</b><strong>홍서방</strong><small>식사</small></div></li>
+                    <li data-route-item="2" data-preserved-place="true"><img src="/img/landing-motion/campaign-alley.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><b>14:00</b><strong>성수 골목길</strong><small>산책</small></div></li>
+                    <li class="replacement-target" data-route-item="3" data-replace-target="true" data-motion-layer data-motion-terminal="replaceOnePlace"><div class="replace-media"><img class="replace-from" data-motion-layer src="/img/landing-motion/campaign-cafe.avif" width="750" height="1000" loading="lazy" decoding="async" alt="" /><img class="replace-to" data-motion-layer src="/img/landing-motion/place-warm-cafe.avif" width="666" height="1000" loading="lazy" decoding="async" alt="" /></div><div class="replace-card-copy"><b>14:40</b><span class="replace-from-name" data-motion-layer><strong>르니드 파티세리</strong><small>디저트</small></span><span class="replace-to-name" data-motion-layer><strong>오우드 성수</strong><small>카페</small></span></div><em class="replace-complete" data-motion-layer>교체 완료</em></li>
+                  </ol>
+                  <footer><span>36,000원</span><span>도보 17분</span></footer>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+        <div class="hero-chat-input" data-motion-layer aria-hidden="true"><span>메시지 입력</span><i>↑</i></div>
       </div>
     </div>
   </section>

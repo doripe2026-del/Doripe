@@ -395,6 +395,26 @@ try {
       `${name} place names must remain close in size to the calculation value: ${JSON.stringify(routeLayout.placeNameRatios)}`,
     );
     assert.equal(routeLayout.walkingIconVisible, true, `${name} walking metric needs a visible walking-person icon`);
+    const replacementLayout = await evaluate(client, `(() => {
+      const scene = document.getElementById('motionSceneReplacement');
+      scene.dataset.motionState = 'final';
+      const stage = scene.getBoundingClientRect();
+      const request = scene.querySelector('[data-chat-turn="change-request"]').getBoundingClientRect();
+      const response = scene.querySelector('[data-chat-turn="change-response"]').getBoundingClientRect();
+      const input = scene.querySelector('.hero-chat-input').getBoundingClientRect();
+      return {
+        requestTopRatio: (request.top - stage.top) / stage.height,
+        responseBottomGap: input.top - response.bottom,
+      };
+    })()`);
+    assert.ok(
+      replacementLayout.requestTopRatio >= 0.075,
+      `${name} replacement request must keep clear space above it: ${JSON.stringify(replacementLayout)}`,
+    );
+    assert.ok(
+      replacementLayout.responseBottomGap >= 4,
+      `${name} replacement response must not collide with the chat input: ${JSON.stringify(replacementLayout)}`,
+    );
     const heroFinalState = await evaluate(client, `(() => {
       const hero = document.getElementById('landingMotionHero');
       const terminal = hero.querySelector('[data-motion-terminal]');

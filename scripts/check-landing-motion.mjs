@@ -92,7 +92,8 @@ assert((motionMarkup.match(/data-replace-target="true"/g) ?? []).length === 1, "
 assert(motionMarkup.includes('data-verification="human"'), "human review evidence is missing");
 assert(motionMarkup.includes('data-curator-profile="seoyeon"'), "curator profile evidence is missing");
 assert(motionMarkup.includes('data-curated-course="quiet-seongsu"'), "curated course evidence is missing");
-assert(motionMarkup.includes('data-replacement-reason="조금 더 조용한 카페"'), "replacement reason is missing");
+assert(motionMarkup.includes('data-chat-turn="change-request"'), "replacement request is missing");
+assert(motionMarkup.includes('data-chat-turn="change-response"'), "replacement response is missing");
 
 for (const obsoleteMarker of ["profile-chip", "photo-engagement", "folder-route", "course-map-background.jpg", "course-reaction"]) {
   assert(!motionMarkup.includes(obsoleteMarker), `obsolete social-folder motion remains: ${obsoleteMarker}`);
@@ -104,7 +105,7 @@ assert(css.includes("@media (prefers-reduced-motion: reduce)"), "missing reduced
 assert(!/font-size\s*:[^;}]*(?:vw|vh|vmin|vmax|cqw|cqh)/i.test(css), "motion font sizes must not scale with viewport width");
 assert(/\binfinite\b/i.test(css), "visible product animations must repeat");
 assert(!/gradient/i.test(css), "motion must not introduce gradients");
-assert(/\.landing-motion--replacement\s*{[^}]*--motion-cycle:\s*6\.2s/.test(css), "replacement motion cycle is missing");
+assert(/\.landing-motion--replacement\s*{[^}]*--motion-cycle:\s*8\.4s/.test(css), "replacement motion cycle is missing");
 assert(/animation:\s*replaceOnePlace\s+var\(--motion-cycle\)[^;]*\binfinite\b[^;]*\bboth/.test(css), "repeating one-place replacement animation is missing");
 assert(css.includes(".replace-media"), "fixed replacement media layer is missing");
 assert(!motionMarkup.includes('class="app-bar"'), "product visuals must not repeat the Doripe app bar");

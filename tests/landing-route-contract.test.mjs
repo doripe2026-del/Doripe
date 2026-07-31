@@ -84,12 +84,24 @@ test("route workbench visibly balances budget and walking distance", () => {
 
 test("replacement changes one place while keeping the rest of the route", () => {
   const replacement = scene("motionSceneReplacement", '<div class="product-copy');
+  assert.equal(count(replacement, /class="hero-request\b/g), 2);
+  assert.equal(count(replacement, /class="hero-ai-message\b/g), 2);
+  assert.equal(count(replacement, /class="hero-course\b/g), 2);
   assert.equal(count(replacement, /data-route-item=/g), 3);
   assert.equal(count(replacement, /data-replace-target="true"/g), 1);
-  assert.match(replacement, /data-replacement-reason="조금 더 조용한 카페"/);
+  assert.match(replacement, /data-chat-turn="initial-request"/);
+  assert.match(replacement, /data-chat-turn="initial-response"/);
+  assert.match(replacement, /data-chat-turn="change-request"/);
+  assert.match(replacement, /data-chat-turn="change-response"/);
+  assert.match(replacement, /마지막은 조금 더 따뜻한<br \/>분위기였으면 좋겠어/);
+  assert.match(replacement, /좋아! 마지막 장소만 바꿨어/);
   assert.match(replacement, /class="replace-media"/);
   assert.match(replacement, /class="replace-complete"/);
-  assert.match(css, /\.landing-motion--replacement\s*{[^}]*--motion-cycle:\s*6\.2s/);
+  assert.doesNotMatch(replacement, /replacement-phone-fragment|replacement-route-line|replacement-kept/);
+  assert.match(css, /\.landing-motion--replacement\s*{[^}]*--motion-cycle:\s*8\.4s/);
+  assert.match(css, /animation:\s*replacementChatScroll\s+var\(--motion-cycle\)[^;]*\binfinite\b/);
+  assert.match(css, /animation:\s*replacementFollowupEnter\s+var\(--motion-cycle\)[^;]*\binfinite\b/);
+  assert.match(css, /animation:\s*replacementReplyEnter\s+var\(--motion-cycle\)[^;]*\binfinite\b/);
   assert.match(css, /animation:\s*replaceOnePlace\s+var\(--motion-cycle\)[^;]*\binfinite\b/);
 });
 
