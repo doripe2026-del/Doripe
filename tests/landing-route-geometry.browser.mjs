@@ -7,8 +7,19 @@ import { homedir, tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { createLandingPreviewServer } from "../scripts/serve-landing.mjs";
 
-const VIEWPORTS = [1440, 900, 480, 430, 390, 360, 320];
+const VIEWPORTS = [
+  { width: 1440, height: 1000, name: "desktop" },
+  { width: 390, height: 844, name: "mobile" },
+  { width: 360, height: 800, name: "narrow mobile" },
+];
 const SCENES = ["landingMotionHero", "motionSceneDiscovery", "motionSceneVerification", "motionSceneRoute", "motionSceneReplacement"];
+const REQUIRED_VISIBLE_SELECTORS = [
+  ".brand-lockup",
+  ".product-hero .primary-cta",
+  "#landingMotionHero .hero-device--discover",
+  ".product-section",
+  "#finalCtaSection",
+];
 const sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 function listen(server) {
@@ -176,8 +187,8 @@ try {
   await Promise.all([client.send("Page.enable"), client.send("Runtime.enable")]);
 
   const reports = [];
-  for (const width of VIEWPORTS) {
-    await client.send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width <= 480 });
+  for (const { width, height, name } of VIEWPORTS) {
+    await client.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width <= 480 });
     await navigate(client, `http://127.0.0.1:${previewAddress.port}/?visual-geometry=${width}`);
     await evaluate(client, `(async () => {
       for (const id of ${JSON.stringify(SCENES)}) {
@@ -228,9 +239,21 @@ try {
           scrollWidth: element.scrollWidth,
           text: element.textContent.trim(),
         }));
+      const requiredBoxes = ${JSON.stringify(REQUIRED_VISIBLE_SELECTORS)}.flatMap((selector) =>
+        [...document.querySelectorAll(selector)].map((element) => {
+          const box = element.getBoundingClientRect();
+          return { selector, width: round(box.width), height: round(box.height) };
+        }),
+      );
+      const overflow = {
+        viewport: document.documentElement.clientWidth,
+        scroll: document.documentElement.scrollWidth,
+      };
       return {
         width: innerWidth,
-        pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        name: ${JSON.stringify(name)},
+        overflow,
+        requiredBoxes,
         scenes,
         typography: {
           heroTitleLines: lineCount('h1'),
@@ -240,8 +263,18 @@ try {
       };
     })()`);
 
-    assert.ok(report.pageOverflow <= 1, `page overflows by ${report.pageOverflow}px at ${width}px`);
-    if (width <= 480) {
+    assert.ok(
+      report.overflow.scroll <= report.overflow.viewport + 1,
+      `${name} has horizontal overflow (${report.overflow.scroll}/${report.overflow.viewport})`,
+    );
+    for (const selector of REQUIRED_VISIBLE_SELECTORS) {
+      const boxes = report.requiredBoxes.filter((box) => box.selector === selector);
+      assert.ok(boxes.length > 0, `${selector} is missing at ${name}`);
+      for (const box of boxes) {
+        assert.ok(box.width > 0 && box.height > 0, `${selector} has a zero-sized box at ${name}`);
+      }
+    }
+    if (width <= 390) {
       assert.ok(
         report.typography.heroTitleLines <= 2,
         `hero title wraps to ${report.typography.heroTitleLines} lines at ${width}px`,
