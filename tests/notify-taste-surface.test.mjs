@@ -54,7 +54,7 @@ test("landing headers keep only Doripe and the notify call to action", () => {
     const html = readFileSync(`${root}/${page}`, "utf8");
     const header = html.match(/<header[\s\S]*?<\/header>/)?.[0] ?? "";
     assert.match(header, />Doripe/);
-    assert.match(header, />\s*알림신청\s*</);
+    assert.match(header, />\s*알림\s*신청\s*</);
     assert.doesNotMatch(header, /<nav class="nav-links"/);
     assert.doesNotMatch(header, />Home</);
     assert.doesNotMatch(header, />Business</);

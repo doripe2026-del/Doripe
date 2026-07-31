@@ -26,7 +26,7 @@ const requiredFiles = [
   "public/home/notify.html",
   "public/home/privacy.html",
   "public/home/terms.html",
-  "public/admin/index.html",
+  "public/old-admin/index.html",
   "public/booth-demo/index.html",
   "public/booth-demo/app.js",
   "public/booth-demo/demo-state.js",
@@ -124,6 +124,8 @@ assert(rewriteBySource.get("/demo") === "/booth-demo", "vercel rewrite missing b
 assert(sources.includes("/business"), "vercel rewrite missing /business");
 assert(sources.includes("/company"), "vercel rewrite missing /company");
 assert(sources.includes("/notify"), "vercel rewrite missing /notify");
+assert(rewriteBySource.get("/old-admin") === "/old-admin/index.html", "vercel rewrite missing /old-admin");
+assert(rewriteBySource.get("/old-admin/:path*") === "/old-admin/index.html", "vercel rewrite missing /old-admin/:path*");
 assert(sources.includes("/privacy"), "vercel rewrite missing /privacy");
 assert(sources.includes("/terms"), "vercel rewrite missing /terms");
 assert(sources.includes("/app"), "vercel rewrite missing /app");

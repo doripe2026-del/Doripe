@@ -1,15 +1,15 @@
 import { mkdir, copyFile } from "fs/promises";
 import { build } from "esbuild";
 
-await mkdir("public/admin", { recursive: true });
-await copyFile("src/admin-ui/admin.css", "public/admin/admin.css");
+await mkdir("public/old-admin", { recursive: true });
+await copyFile("src/admin-ui/admin.css", "public/old-admin/admin.css");
 
 await build({
   bundle: true,
   entryPoints: ["src/admin-ui/main.tsx"],
   format: "esm",
   jsx: "automatic",
-  outfile: "public/admin/admin.js",
+  outfile: "public/old-admin/admin.js",
   sourcemap: false,
   target: ["es2022"],
 });
@@ -45,7 +45,7 @@ const adminFallbackRoutes = [
 ];
 
 await Promise.all(adminFallbackRoutes.map(async (route) => {
-  const routeDirectory = `public/admin/${route}`;
+  const routeDirectory = `public/old-admin/${route}`;
   await mkdir(routeDirectory, { recursive: true });
-  await copyFile("public/admin/index.html", `${routeDirectory}/index.html`);
+  await copyFile("public/old-admin/index.html", `${routeDirectory}/index.html`);
 }));
