@@ -14,15 +14,17 @@ const requiredFiles = [
   "scripts/serve-landing.mjs",
   "tests/landing-route-contract.test.mjs",
   "tests/landing-route-geometry.browser.mjs",
-  "public/img/landing-motion/hero-discover-feed.avif",
 ];
 
 const requiredAssets = [
-  "public/img/landing-motion/c5-route-view.avif",
   "public/img/landing-motion/campaign-restaurant.avif",
   "public/img/landing-motion/campaign-cafe.avif",
   "public/img/landing-motion/campaign-activity.avif",
   "public/img/landing-motion/campaign-alley.avif",
+  "public/img/landing-motion/curator-seoyeon.avif",
+  "public/img/landing-motion/place-le-nid.avif",
+  "public/img/landing-motion/place-warm-cafe.avif",
+  "public/img/landing-motion/place-wood-cafe.avif",
 ];
 
 for (const file of [...requiredFiles, ...requiredAssets]) {
@@ -53,17 +55,26 @@ for (const command of ["npm run test:landing-motion", "npm run check:landing-mot
 
 const motionMarkup = home.slice(home.indexOf('id="landingMotionHero"'), home.indexOf("</main>"));
 const lowerMotionMarkup = home.slice(home.indexOf('id="motionSceneDiscovery"'), home.indexOf("</main>"));
+const discoveryFeedStart = lowerMotionMarkup.indexOf('<div class="discovery-masonry"');
+const discoveryFeedEnd = lowerMotionMarkup.indexOf("</div>", discoveryFeedStart) + "</div>".length;
+const discoveryFeedMarkup = lowerMotionMarkup.slice(discoveryFeedStart, discoveryFeedEnd);
+const deferredLowerMotionMarkup = lowerMotionMarkup.replace(discoveryFeedMarkup, "");
 const imageTags = [...motionMarkup.matchAll(/<img\b[^>]*>/g)].map((match) => match[0]);
 assert(imageTags.length >= 15, "product demonstrations need the complete photo set");
 for (const tag of imageTags) {
   assert(/src="\/img\/landing-motion\/[^\"]+\.avif"/.test(tag), `motion image is not optimized: ${tag}`);
   assert(/decoding="async"/.test(tag), `motion image must decode asynchronously: ${tag}`);
 }
-for (const tag of lowerMotionMarkup.matchAll(/<img\b[^>]*>/g)) {
+const discoveryFeedImageTags = [...discoveryFeedMarkup.matchAll(/<img\b[^>]*>/g)].map((match) => match[0]);
+assert(discoveryFeedImageTags.length === 7, "discovery feed must contain seven ready photos");
+for (const tag of discoveryFeedImageTags) {
+  assert(/loading="eager"/.test(tag), `discovery feed image must load before animation: ${tag}`);
+}
+for (const tag of deferredLowerMotionMarkup.matchAll(/<img\b[^>]*>/g)) {
   assert(/loading="lazy"/.test(tag[0]), `lower motion image must load lazily: ${tag[0]}`);
 }
 assert(
-  /hero-discover-feed\.avif"[^>]*loading="eager"[^>]*fetchpriority="high"/.test(motionMarkup),
+  /campaign-restaurant\.avif"[^>]*loading="eager"[^>]*fetchpriority="high"/.test(motionMarkup),
   "primary hero screen must be prioritized",
 );
 
@@ -74,12 +85,14 @@ for (const sceneId of ["landingMotionHero", "motionSceneDiscovery", "motionScene
   );
 }
 
-assert((motionMarkup.match(/class="hero-device/g) ?? []).length === 3, "hero needs three product screens");
+assert((motionMarkup.match(/class="outing-app outing-app--hero"/g) ?? []).length === 1, "hero needs one coherent outing AI screen");
+assert(motionMarkup.includes('data-product-screen-role="completed-route"'), "hero completed route is missing");
 assert((motionMarkup.match(/data-route-item=/g) ?? []).length === 6, "route and replacement need three places each");
 assert((motionMarkup.match(/data-replace-target="true"/g) ?? []).length === 1, "replacement needs one targeted place");
 assert(motionMarkup.includes('data-verification="human"'), "human review evidence is missing");
-assert(motionMarkup.includes("최근 검토"), "recent human review evidence is missing");
-assert(motionMarkup.includes('data-replacement-reason="분위기가 안 맞아요"'), "replacement reason is missing");
+assert(motionMarkup.includes('data-curator-profile="seoyeon"'), "curator profile evidence is missing");
+assert(motionMarkup.includes('data-curated-course="quiet-seongsu"'), "curated course evidence is missing");
+assert(motionMarkup.includes('data-replacement-reason="조금 더 조용한 카페"'), "replacement reason is missing");
 
 for (const obsoleteMarker of ["profile-chip", "photo-engagement", "folder-route", "course-map-background.jpg", "course-reaction"]) {
   assert(!motionMarkup.includes(obsoleteMarker), `obsolete social-folder motion remains: ${obsoleteMarker}`);
@@ -89,9 +102,12 @@ assert(css.includes("@media (max-width: 480px)"), "missing mobile motion rules")
 assert(css.includes("@media (max-width: 390px)"), "missing narrow-mobile motion rules");
 assert(css.includes("@media (prefers-reduced-motion: reduce)"), "missing reduced-motion rules");
 assert(!/font-size\s*:[^;}]*(?:vw|vh|vmin|vmax|cqw|cqh)/i.test(css), "motion font sizes must not scale with viewport width");
-assert(!/\binfinite\b/i.test(css), "motion animations must be finite");
+assert(/\binfinite\b/i.test(css), "visible product animations must repeat");
 assert(!/gradient/i.test(css), "motion must not introduce gradients");
-assert(/animation:\s*replaceOnePlace\s+1\.8s[^;]*\s1\sboth/.test(css), "one-place replacement animation is missing");
+assert(/\.landing-motion--replacement\s*{[^}]*--motion-cycle:\s*6\.2s/.test(css), "replacement motion cycle is missing");
+assert(/animation:\s*replaceOnePlace\s+var\(--motion-cycle\)[^;]*\binfinite\b[^;]*\bboth/.test(css), "repeating one-place replacement animation is missing");
+assert(css.includes(".replace-media"), "fixed replacement media layer is missing");
+assert(!motionMarkup.includes('class="app-bar"'), "product visuals must not repeat the Doripe app bar");
 
 assert(motionJs.includes("IntersectionObserver"), "offscreen pause observer missing");
 assert(motionJs.includes("completed"), "completed scene state is missing");

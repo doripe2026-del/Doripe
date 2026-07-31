@@ -9,6 +9,8 @@ import { createLandingPreviewServer } from "../scripts/serve-landing.mjs";
 
 const VIEWPORTS = [
   { width: 1440, height: 1000, name: "desktop" },
+  { width: 1041, height: 900, name: "compact desktop" },
+  { width: 900, height: 900, name: "tablet" },
   { width: 390, height: 844, name: "mobile" },
   { width: 360, height: 800, name: "narrow mobile" },
 ];
@@ -16,7 +18,7 @@ const SCENES = ["landingMotionHero", "motionSceneDiscovery", "motionSceneVerific
 const REQUIRED_VISIBLE_SELECTORS = [
   ".brand-lockup",
   ".product-hero .primary-cta",
-  "#landingMotionHero .hero-device--discover",
+  "#landingMotionHero .outing-app--hero",
   ".product-section",
   "#finalCtaSection",
 ];
@@ -197,7 +199,178 @@ try {
       }
     })()`);
     await sleep(120);
-    const heroFinalPose = await evaluate(client, `(() => {
+    const loopTimingAudit = await evaluate(client, `(async () => {
+      const sceneIds = ${JSON.stringify(SCENES)};
+      sceneIds.forEach((id) => { document.getElementById(id).dataset.motionState = 'playing'; });
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return sceneIds.map((id) => {
+        const scene = document.getElementById(id);
+        const loops = scene.getAnimations({ subtree: true })
+          .map((animation) => ({
+            name: animation.animationName,
+            duration: Number(animation.effect.getTiming().duration),
+            delay: Number(animation.effect.getTiming().delay),
+            iterations: animation.effect.getTiming().iterations,
+          }))
+          .filter((animation) => animation.iterations === Infinity);
+        return { id, loops };
+      });
+    })()`);
+    for (const scene of loopTimingAudit) {
+      assert.ok(scene.loops.length > 0, `${name} ${scene.id} must contain a repeating animation`);
+      assert.equal(
+        new Set(scene.loops.map((animation) => animation.duration)).size,
+        1,
+        `${name} ${scene.id} repeating animations must share one duration: ${JSON.stringify(scene.loops)}`,
+      );
+      assert.ok(
+        scene.loops.every((animation) => animation.delay === 0),
+        `${name} ${scene.id} repeating animations must restart together without delays: ${JSON.stringify(scene.loops)}`,
+      );
+    }
+    const resumeTimingAudit = await evaluate(client, `(async () => {
+      const reports = [];
+      for (const id of ${JSON.stringify(SCENES)}) {
+        const scene = document.getElementById(id);
+        scene.dataset.motionState = 'playing';
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        scene.getAnimations({ subtree: true })
+          .filter((animation) => animation.effect.getTiming().iterations === Infinity)
+          .forEach((animation) => {
+            animation.currentTime = Number(animation.effect.getTiming().duration) * 0.63;
+          });
+        scene.dataset.motionState = 'paused';
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        scene.dataset.motionState = 'playing';
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const phases = scene.getAnimations({ subtree: true })
+          .filter((animation) => animation.effect.getTiming().iterations === Infinity)
+          .map((animation) => {
+            const duration = Number(animation.effect.getTiming().duration);
+            return ((Number(animation.currentTime) % duration) + duration) % duration / duration;
+          });
+        reports.push({
+          id,
+          phases,
+          spread: Math.max(...phases) - Math.min(...phases),
+        });
+      }
+      return reports;
+    })()`);
+    for (const scene of resumeTimingAudit) {
+      assert.ok(
+        scene.spread <= 0.03,
+        `${name} ${scene.id} repeating animations must resume in phase: ${JSON.stringify(scene)}`,
+      );
+    }
+    const curatorLayout = await evaluate(client, `(() => {
+      const scene = document.getElementById('motionSceneVerification');
+      scene.dataset.motionState = 'final';
+      const stage = scene.getBoundingClientRect();
+      const profile = scene.querySelector('.curator-profile');
+      const profileRect = profile?.getBoundingClientRect();
+      const glass = scene.querySelector('.curator-glass');
+      const glassStyle = glass ? getComputedStyle(glass) : null;
+      const polaroids = [...scene.querySelectorAll('.curator-polaroid')];
+      const tapes = [...scene.querySelectorAll('.polaroid-tape')];
+      const likes = [...scene.querySelectorAll('.polaroid-like')];
+      return {
+        name: scene.querySelector('.curator-glass strong span')?.textContent.trim() ?? '',
+        hasFoundingLabel: /FOUNDING/i.test(scene.textContent),
+        profileWidthRatio: profileRect ? profileRect.width / stage.width : 1,
+        profileAspect: profileRect ? profileRect.width / profileRect.height : 1,
+        profileTilted: profile ? getComputedStyle(profile).transform !== 'none' : false,
+        glassIsFloating: Boolean(glassStyle)
+          && glassStyle.position === 'absolute'
+          && glassStyle.backdropFilter !== 'none',
+        polaroidCount: polaroids.length,
+        tiltedPolaroids: polaroids.filter((card) => getComputedStyle(card).transform !== 'none').length,
+        tapeColors: [...new Set(tapes.map((tape) => getComputedStyle(tape).backgroundColor))],
+        likes: likes.map((like) => {
+          const card = like.closest('.curator-polaroid').getBoundingClientRect();
+          const style = getComputedStyle(like);
+          return {
+            heartColor: getComputedStyle(like.querySelector('.polaroid-heart')).color,
+            fontRatio: parseFloat(style.fontSize) / card.width,
+          };
+        }),
+      };
+    })()`);
+    assert.match(curatorLayout.name, /^서연 큐레이터/);
+    assert.equal(curatorLayout.hasFoundingLabel, false, `${name} curator card must not show a founding label`);
+    assert.ok(curatorLayout.profileWidthRatio <= 0.42, `${name} curator portrait must stay inside a phone-like frame`);
+    assert.ok(
+      curatorLayout.profileAspect >= 0.53 && curatorLayout.profileAspect <= 0.6,
+      `${name} curator portrait frame must keep an approximately 9:16 phone ratio`,
+    );
+    assert.equal(curatorLayout.profileTilted, true, `${name} curator portrait frame must feel casually tilted`);
+    assert.equal(curatorLayout.glassIsFloating, true, `${name} curator identity must float on frosted glass`);
+    assert.equal(curatorLayout.polaroidCount, 3, `${name} curator scene needs three place Polaroids`);
+    assert.equal(curatorLayout.tiltedPolaroids, 3, `${name} every place photo must read as a tilted Polaroid`);
+    assert.equal(curatorLayout.tapeColors.length, 3, `${name} every Polaroid needs a different tape color`);
+    assert.equal(curatorLayout.likes.length, 3, `${name} every Polaroid needs a like count`);
+    assert.ok(
+      curatorLayout.likes.every((like) => like.heartColor === 'rgb(11, 157, 88)' && like.fontRatio <= 0.13),
+      `${name} Polaroid likes must be compact Doripe green: ${JSON.stringify(curatorLayout.likes)}`,
+    );
+    const routeLayout = await evaluate(client, `(() => {
+      const scene = document.getElementById('motionSceneRoute');
+      scene.dataset.motionState = 'final';
+      const stage = scene.getBoundingClientRect();
+      const calculations = [...scene.querySelectorAll('.route-calc-card')];
+      const places = [...scene.querySelectorAll('.route-place-card')];
+      const points = [...scene.querySelectorAll('.route-point')];
+      const complete = scene.querySelector('.route-complete');
+      const boundedElements = [...calculations, ...places, complete].filter(Boolean);
+      const isInside = (element) => {
+        const rect = element.getBoundingClientRect();
+        return rect.left >= stage.left - 1
+          && rect.top >= stage.top - 1
+          && rect.right <= stage.right + 1
+          && rect.bottom <= stage.bottom + 1;
+      };
+      const isVisible = (element) => {
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return rect.width > 0 && rect.height > 0 && style.display !== 'none' && Number(style.opacity) > 0;
+      };
+      return {
+        calculationCount: calculations.length,
+        placeCount: places.length,
+        pointCount: points.length,
+        completeCount: complete ? 1 : 0,
+        completeText: complete?.textContent.trim() ?? '',
+        everyElementInsideScene: boundedElements.every(isInside),
+        escapedElements: boundedElements.filter((element) => !isInside(element)).map((element) => ({
+          className: element.className,
+          rect: element.getBoundingClientRect().toJSON(),
+        })),
+        everyElementVisible: boundedElements.every(isVisible),
+        everyImageVisible: places.every((place) => {
+          const rect = place.querySelector('img')?.getBoundingClientRect();
+          return Boolean(rect) && rect.width > 0 && rect.height > 0;
+        }),
+        calculationValueLines: calculations.map((card) => {
+          const value = card.querySelector('strong');
+          const range = document.createRange();
+          range.selectNodeContents(value);
+          return range.getClientRects().length;
+        }),
+      };
+    })()`);
+    assert.equal(routeLayout.calculationCount, 2, `${name} route scene needs two calculation cards`);
+    assert.equal(routeLayout.placeCount, 3, `${name} route scene needs three place cards`);
+    assert.equal(routeLayout.pointCount, 3, `${name} route scene needs three route points`);
+    assert.equal(routeLayout.completeCount, 1, `${name} route scene needs one completion state`);
+    assert.equal(routeLayout.completeText, '✓조건에 맞는 코스 완성');
+    assert.equal(routeLayout.everyElementInsideScene, true, `${name} route elements must stay inside the scene: ${JSON.stringify(routeLayout.escapedElements)}`);
+    assert.equal(routeLayout.everyElementVisible, true, `${name} route elements must remain visible`);
+    assert.equal(routeLayout.everyImageVisible, true, `${name} every route place needs a visible image`);
+    assert.ok(
+      routeLayout.calculationValueLines.every((lines) => lines === 1),
+      `${name} route calculation values must stay on one line: ${JSON.stringify(routeLayout.calculationValueLines)}`,
+    );
+    const heroFinalState = await evaluate(client, `(() => {
       const hero = document.getElementById('landingMotionHero');
       const terminal = hero.querySelector('[data-motion-terminal]');
       hero.dataset.motionState = 'playing';
@@ -205,17 +378,89 @@ try {
         animationName: terminal.dataset.motionTerminal,
         bubbles: true,
       }));
-      const angle = (selector) => {
-        const matrix = new DOMMatrixReadOnly(getComputedStyle(hero.querySelector(selector)).transform);
-        return Math.round(Math.atan2(matrix.b, matrix.a) * 180 / Math.PI * 10) / 10;
-      };
       return {
         state: hero.dataset.motionState,
-        discover: angle('.hero-device--discover'),
-        route: angle('.hero-device--route'),
+        readyOpacity: Number(getComputedStyle(hero.querySelector('.hero-ready')).opacity),
       };
     })()`);
-    assert.deepEqual(heroFinalPose, { state: "final", discover: -7, route: 7 });
+    assert.deepEqual(heroFinalState, { state: "final", readyOpacity: 1 });
+    const discoveryStartAlignment = await evaluate(client, `(async () => {
+      const scene = document.getElementById('motionSceneDiscovery');
+      scene.dataset.motionState = 'playing';
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      scene.getAnimations({ subtree: true }).forEach((animation) => {
+        animation.pause();
+        animation.currentTime = 2960;
+      });
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const source = scene.querySelector('.feed-tile--selected').getBoundingClientRect();
+      const movingPhoto = scene.querySelector('.discovery-flying-photo');
+      if (!movingPhoto) return { missingMovingPhoto: true };
+      const detail = movingPhoto.getBoundingClientRect();
+      const startMatrix = new DOMMatrixReadOnly(getComputedStyle(movingPhoto).transform);
+      const startScaleDifference = Math.abs(
+        Math.hypot(startMatrix.a, startMatrix.b) - Math.hypot(startMatrix.c, startMatrix.d)
+      );
+      const detailCopyOpacity = Number(getComputedStyle(scene.querySelector('.discovery-detail-card > div')).opacity);
+      const feedShell = scene.querySelector('.discovery-feed-shell').getBoundingClientRect();
+      const feedImages = [...scene.querySelectorAll('.discovery-masonry img')];
+      const placeNameFont = parseFloat(getComputedStyle(scene.querySelector('.discovery-detail-card strong')).fontSize);
+      const suitabilityFont = parseFloat(getComputedStyle(scene.querySelector('.discovery-detail-card > em')).fontSize);
+      scene.getAnimations({ subtree: true }).forEach((animation) => { animation.currentTime = 3515; });
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const midpointMatrix = new DOMMatrixReadOnly(getComputedStyle(movingPhoto).transform);
+      const midpointScaleDifference = Math.abs(
+        Math.hypot(midpointMatrix.a, midpointMatrix.b) - Math.hypot(midpointMatrix.c, midpointMatrix.d)
+      );
+      const round = (value) => Math.round(value * 100) / 100;
+      return {
+        missingMovingPhoto: false,
+        hasTopChrome: Boolean(scene.querySelector('.feed-heading')),
+        feedImagesReady: feedImages.length === 7 && feedImages.every((image) => image.loading === 'eager' && image.complete && image.naturalWidth > 0),
+        feedAspect: round(feedShell.width / feedShell.height),
+        placeNameFont,
+        suitabilityFont,
+        startScaleDifference: Math.round(startScaleDifference * 10000) / 10000,
+        midpointScaleDifference: Math.round(midpointScaleDifference * 10000) / 10000,
+        source: { left: round(source.left), top: round(source.top), width: round(source.width), height: round(source.height) },
+        detail: { left: round(detail.left), top: round(detail.top), width: round(detail.width), height: round(detail.height) },
+        detailCopyOpacity,
+        delta: {
+          left: round(detail.left - source.left),
+          top: round(detail.top - source.top),
+          width: round(detail.width - source.width),
+          height: round(detail.height - source.height),
+        },
+      };
+    })()`);
+    assert.equal(
+      discoveryStartAlignment.missingMovingPhoto,
+      false,
+      `${name} discovery must enlarge only the selected photo`,
+    );
+    for (const dimension of ["left", "top", "width", "height"]) {
+      assert.ok(
+        Math.abs(discoveryStartAlignment.delta[dimension]) <= 12,
+        `${name} discovery expansion starts away from the selected photo (${dimension}: ${JSON.stringify(discoveryStartAlignment)})`,
+      );
+    }
+    assert.equal(
+      discoveryStartAlignment.detailCopyOpacity,
+      0,
+      `${name} discovery details must wait until the photo finishes expanding`,
+    );
+    assert.equal(discoveryStartAlignment.hasTopChrome, false, `${name} discovery must devote the top space to photos`);
+    assert.equal(discoveryStartAlignment.feedImagesReady, true, `${name} discovery feed photos must be ready before animation`);
+    assert.ok(discoveryStartAlignment.feedAspect <= 0.52, `${name} discovery feed must read as a phone frame`);
+    assert.ok(
+      discoveryStartAlignment.suitabilityFont >= discoveryStartAlignment.placeNameFont * 0.75,
+      `${name} suitability badge must be nearly as prominent as the place name`,
+    );
+    assert.ok(
+      discoveryStartAlignment.startScaleDifference <= 0.01
+        && discoveryStartAlignment.midpointScaleDifference <= 0.01,
+      `${name} discovery photo must not stretch while expanding (${JSON.stringify(discoveryStartAlignment)})`,
+    );
     const report = await evaluate(client, `(() => {
       document.querySelectorAll('[data-motion-scene]').forEach((scene) => { scene.dataset.motionState = 'final'; });
       const round = (value) => Math.round(value * 100) / 100;
@@ -230,6 +475,7 @@ try {
           clientWidth: scene.clientWidth,
           escaped: named.filter((node) => {
             const rect = node.getBoundingClientRect();
+            if (rect.width === 0 && rect.height === 0) return false;
             return rect.left < box.left - 2 || rect.right > box.right + 2;
           }).map((node) => node.className),
           wide: [...scene.querySelectorAll('*')].filter((node) => {
@@ -277,6 +523,8 @@ try {
         typography: {
           heroTitleLines: lineCount('h1'),
           finalTitleLines: lineCount('#finalCtaSection h2'),
+          headings: [...document.querySelectorAll('h1, .product-section h2, #finalCtaSection h2')]
+            .map((element) => ({ text: element.textContent.trim(), lines: lineCount(element === document.querySelector('h1') ? 'h1' : '#' + element.closest('section').id + ' h2') })),
           visibleTextOverflow,
         },
       };
@@ -292,6 +540,12 @@ try {
       for (const box of boxes) {
         assert.ok(box.width > 0 && box.height > 0, `${selector} has a zero-sized box at ${name}`);
       }
+    }
+    for (const heading of report.typography.headings) {
+      assert.ok(
+        heading.lines <= 2,
+        `${name} heading wraps to ${heading.lines} lines: ${heading.text}`,
+      );
     }
     if (width <= 390) {
       assert.ok(

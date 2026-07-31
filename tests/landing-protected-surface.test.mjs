@@ -17,8 +17,8 @@ test("landing copy blocks and every notify CTA match the approved surface", () =
 
 test("changing or removing one protected copy block fails the contract", () => {
   const changed = home.replace(
-    "매번 식당 가고, 카페만 가시나요?",
-    "오늘 뭐 하지 고민되시나요?",
+    '<h1 data-protected-copy="hero-title">내 취향에 꼭 맞는',
+    '<h1 data-protected-copy="hero-title">오늘 뭐 하지 고민되시나요?',
   );
   assert.throws(
     () => assertProtectedLandingSurface(changed),
@@ -34,7 +34,7 @@ test("changing or removing one protected copy block fails the contract", () => {
 
 test("changing one notify CTA text or href fails the contract", () => {
   const changedText = home.replace(
-    /(<a href="\/notify"[^>]*class="primary-cta group[\s\S]*?)알림신청/,
+    /(<a href="\/notify"[^>]*class="primary-cta group[\s\S]*?)알림 신청/,
     "$1베타 신청",
   );
   assert.throws(

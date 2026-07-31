@@ -4,12 +4,43 @@ import {
   applySceneState,
   initLandingMotion,
   resolveSceneState,
+  syncDiscoveryExpansion,
 } from "../public/home/landing-motion.js";
 
 test("applySceneState updates only the scene state attribute", () => {
   const element = { dataset: { motionState: "paused" } };
   applySceneState(element, "playing");
   assert.equal(element.dataset.motionState, "playing");
+});
+
+test("discovery expansion uses the selected photo as its exact origin", () => {
+  const values = new Map();
+  const source = { getBoundingClientRect: () => ({ left: 120, top: 180, width: 140, height: 160 }) };
+  const detail = { getBoundingClientRect: () => ({ left: 320, top: 80, width: 350, height: 400 }) };
+  const movingPhoto = {
+    style: { setProperty: (name, value) => values.set(name, value) },
+  };
+  const scene = {
+    dataset: { motionState: "final" },
+    getBoundingClientRect: () => ({ left: 10, top: 20, width: 700, height: 500 }),
+    querySelector(selector) {
+      if (selector === ".feed-tile--selected") return source;
+      if (selector === ".discovery-detail-card") return detail;
+      if (selector === ".discovery-flying-photo") return movingPhoto;
+      if (selector === ".discovery-stage") return scene;
+      return null;
+    },
+  };
+
+  assert.equal(syncDiscoveryExpansion(scene), true);
+  assert.equal(values.get("--discovery-start-left"), "110px");
+  assert.equal(values.get("--discovery-start-top"), "160px");
+  assert.equal(values.get("--discovery-start-width"), "140px");
+  assert.equal(values.get("--discovery-start-height"), "160px");
+  assert.equal(values.get("--discovery-end-left"), "310px");
+  assert.equal(values.get("--discovery-end-top"), "60px");
+  assert.equal(values.get("--discovery-end-width"), "350px");
+  assert.equal(values.get("--discovery-end-height"), "400px");
 });
 
 test("reduced motion always resolves to the final state", () => {

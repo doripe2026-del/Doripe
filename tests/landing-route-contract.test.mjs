@@ -17,38 +17,79 @@ function count(source, pattern) {
   return [...source.matchAll(pattern)].length;
 }
 
-test("hero demonstrates discovery, anchor selection, and route completion", () => {
-  const hero = scene("landingMotionHero", "</section>");
-  assert.equal(count(hero, /class="hero-device/g), 3);
-  assert.match(hero, /hero-discover-feed\.avif/);
-  assert.match(hero, /c5-route-view\.avif/);
-  for (const role of ["feed", "selected-place", "completed-route"]) {
-    assert.equal(count(hero, new RegExp(`data-product-screen-role="${role}"`, "g")), 1);
+test("hero demonstrates one coherent outing AI request and completed route", () => {
+  const hero = scene("landingMotionHero", 'id="discoverySection"');
+  assert.equal(count(hero, /class="outing-app outing-app--hero"/g), 1);
+  assert.equal(count(hero, /data-product-screen-role="outing-ai"/g), 1);
+  assert.equal(count(hero, /data-product-screen-role="completed-route"/g), 1);
+  for (const copy of ["성수", "데이트", "3시간 코스 짜줘", "좋아! 코스를 만들었어", "38,000원", "도보 18분"]) {
+    assert.match(hero, new RegExp(copy));
   }
-  const selectedPlace = hero.slice(
-    hero.indexOf('data-product-screen-role="selected-place"'),
-    hero.indexOf('data-product-screen-role="completed-route"'),
-  );
-  assert.match(selectedPlace, /campaign-activity\.avif/);
-  assert.match(selectedPlace, /selected-place-screen/);
-  assert.match(selectedPlace, /이 장소에서 시작하기/);
+  assert.match(hero, /data-motion-terminal="heroCourseCardEnter"/);
 });
 
-test("verification shows human review evidence without curator route mode", () => {
+test("discovery selects one masonry photo and expands one place card", () => {
+  const discovery = scene("motionSceneDiscovery", '<div class="product-copy');
+  assert.equal(count(discovery, /class="feed-tile\b/g), 7);
+  assert.equal(count(discovery, /class="feed-video"/g), 3);
+  assert.equal(count(discovery, /class="discovery-detail-card"/g), 1);
+  assert.equal(count(discovery, /class="discovery-flying-photo"/g), 1);
+  assert.equal(count(discovery, /class="feed-tile feed-tile--selected"/g), 1);
+  assert.match(discovery, /data-motion-terminal="discoveryDetailExpand"/);
+  assert.match(discovery, /<div[^>]*><strong>르니드 파티세리<\/strong><\/div>/);
+  assert.doesNotMatch(discovery, /성수 · 디저트/);
+  assert.doesNotMatch(discovery, /media-card--secondary/);
+});
+
+test("verification shows one official curator and three liked places", () => {
   const verification = scene("motionSceneVerification", '<div class="product-copy');
   assert.match(verification, /data-verification="human"/);
   assert.match(verification, /data-ui-example="true"/);
-  assert.equal(count(verification, /data-review-neighborhood=/g), 3);
-  assert.equal(count(verification, /data-reviewed-at=/g), 3);
-  assert.equal(count(verification, /<time[^>]*datetime="2026-07-\d{2}"[^>]*>2026\.07\.\d{2} 검토<\/time>/g), 3);
-  assert.doesNotMatch(verification, /큐레이터 코스 그대로|원본 코스/);
+  assert.match(verification, /data-curator-profile="seoyeon"/);
+  assert.match(verification, /curator-seoyeon\.avif/);
+  assert.equal(count(verification, /data-curated-place=/g), 3);
+  assert.equal(count(verification, /data-curated-course=/g), 1);
+  assert.match(verification, /서연 큐레이터/);
+  assert.doesNotMatch(verification, /FOUNDING CURATOR/);
+  assert.equal(count(verification, /class="curator-polaroid\b/g), 3);
+  assert.equal(count(verification, /class="polaroid-tape\b/g), 3);
+  assert.equal(count(verification, /class="polaroid-like"/g), 3);
+  assert.match(css, /@keyframes curatorGlassExpand/);
+  assert.match(css, /\.curator-glass\s*{[^}]*border-radius:\s*999px/);
+  assert.match(css, /animation:\s*curatorGlassExpand\s+var\(--motion-cycle\)[^;]*\binfinite\b/);
+});
+
+test("route workbench visibly balances budget and walking distance", () => {
+  const route = scene("motionSceneRoute", '<div class="product-copy');
+  assert.equal(count(route, /class="route-calc-card\b/g), 2);
+  assert.equal(count(route, /class="route-place-card\b/g), 3);
+  assert.equal(count(route, /class="route-point\b/g), 3);
+  assert.equal(count(route, /class="route-complete\b/g), 1);
+  for (const copy of ["현재 예상 비용", "38,000원", "장소 간 이동", "도보 18분", "조건에 맞는 코스 완성"]) {
+    assert.match(route, new RegExp(copy));
+  }
+  for (const name of [
+    "routeCalcBudget",
+    "routeCalcWalk",
+    "routePlaceMeal",
+    "routePlaceWalk",
+    "routePlaceCafe",
+    "routeConnectionDraw",
+    "routeCompleteReveal",
+  ]) {
+    assert.match(css, new RegExp(`animation:\\s*${name}\\s+var\\(--motion-cycle\\)[^;]*\\binfinite\\b`));
+  }
 });
 
 test("replacement changes one place while keeping the rest of the route", () => {
   const replacement = scene("motionSceneReplacement", '<div class="product-copy');
   assert.equal(count(replacement, /data-route-item=/g), 3);
   assert.equal(count(replacement, /data-replace-target="true"/g), 1);
-  assert.match(replacement, /data-replacement-reason="분위기가 안 맞아요"/);
+  assert.match(replacement, /data-replacement-reason="조금 더 조용한 카페"/);
+  assert.match(replacement, /class="replace-media"/);
+  assert.match(replacement, /class="replace-complete"/);
+  assert.match(css, /\.landing-motion--replacement\s*{[^}]*--motion-cycle:\s*6\.2s/);
+  assert.match(css, /animation:\s*replaceOnePlace\s+var\(--motion-cycle\)[^;]*\binfinite\b/);
 });
 
 test("all motion photos are optimized and responsive rules are present", () => {
@@ -66,6 +107,6 @@ test("every product scene has a useful no-script final state", () => {
   for (const sceneId of ["landingMotionHero", "motionSceneDiscovery", "motionSceneVerification", "motionSceneRoute", "motionSceneReplacement"]) {
     assert.match(home, new RegExp(`id="${sceneId}"[\\s\\S]{0,220}?data-motion-state="final"`));
   }
-  assert.doesNotMatch(css, /\binfinite\b/i);
+  assert.match(css, /\binfinite\b/i);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
 });
