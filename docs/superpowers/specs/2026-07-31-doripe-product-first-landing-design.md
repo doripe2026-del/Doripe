@@ -47,7 +47,8 @@ The home page keeps its single conversion goal: move visitors to `/notify`.
 
 ### Keep
 
-- Doripe wordmark and green accent
+- The current Doripe logo exactly as-is: `/favicon.svg` plus the existing `Doripe.` wordmark, preserving its shape, proportions, color, and spacing relationship
+- Doripe green accent
 - Existing Doripe app screens and real place photography
 - Restrained rounded mobile-device frames
 - Small, purposeful motion that demonstrates discovery → selection → route creation
@@ -56,7 +57,7 @@ The home page keeps its single conversion goal: move visitors to `/notify`.
 
 ### 4.1 Header
 
-- Left: Doripe logo
+- Left: the existing `/favicon.svg` icon and `Doripe.` wordmark without redesigning or replacing either asset
 - Right: `알림신청`
 - Header is simple and opaque, with no glass effect.
 
