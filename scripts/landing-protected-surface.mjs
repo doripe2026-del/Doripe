@@ -1,7 +1,7 @@
 const EXPECTED_COPY = new Map(Object.entries({
   "hero-proof-score": "3,000+",
   "hero-proof": "큐레이터가 엄선한 장소",
-  "hero-title": "내 취향에 꼭 맞는 외출 코스를 짜주는 AI",
+  "hero-title": "내 취향에 꼭 맞는 코스를 짜주는 AI",
   "hero-sub": "분위기와 상황만 알려주세요. 취향·예산·동선에 맞춰 코스를 짜드려요.",
   "hero-chip-ad": "취향 맞춤",
   "hero-chip-swap": "큐레이터 엄선",
