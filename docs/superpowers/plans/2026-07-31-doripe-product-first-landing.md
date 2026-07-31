@@ -122,16 +122,11 @@ node --test tests/landing-protected-surface.test.mjs tests/landing-home-refresh.
 
 Expected: FAIL because the current page still contains the old copy, glass styles, and no `product-landing.css`.
 
-- [ ] **Step 5: Commit the contract change**
+- [ ] **Step 5: Continue directly to the page implementation**
 
-```bash
-git add scripts/landing-protected-surface.mjs tests/landing-protected-surface.test.mjs tests/landing-home-refresh.test.mjs
-git commit -m "test: define product-first landing contract"
-```
+Do not commit a deliberately red branch. Keep the failing contract changes in the worktree and complete Task 1B below so this task finishes with passing focused tests.
 
----
-
-### Task 2: Build the Product-first Page Structure and Visual System
+#### Task 1B: Build the Product-first Page Structure and Visual System
 
 **Files:**
 - Modify: `public/home/index.html`
@@ -259,16 +254,16 @@ node --test tests/landing-protected-surface.test.mjs tests/landing-home-refresh.
 
 Expected: PASS for copy, logo, CTA, metadata, stylesheet serving, and static layout contracts. Motion scene tests may still fail until Task 3.
 
-- [ ] **Step 9: Commit the page shell and visual system**
+- [ ] **Step 9: Commit the contract, page shell, and visual system together**
 
 ```bash
-git add public/home/index.html public/home/product-landing.css public/home/home.css tests/landing-preview.test.mjs
+git add public/home/index.html public/home/product-landing.css public/home/home.css scripts/landing-protected-surface.mjs tests/landing-protected-surface.test.mjs tests/landing-home-refresh.test.mjs tests/landing-preview.test.mjs
 git commit -m "feat: rebuild Doripe landing visual system"
 ```
 
 ---
 
-### Task 3: Replace Social-folder Motion with Product Demonstrations
+### Task 2: Replace Social-folder Motion with Product Demonstrations
 
 **Files:**
 - Modify: `public/home/index.html`
@@ -412,7 +407,7 @@ git commit -m "feat: demonstrate Doripe discovery and route flow"
 
 ---
 
-### Task 4: Validate Mobile Geometry, Accessibility, and Production Mirror
+### Task 3: Validate Mobile Geometry, Accessibility, and Production Mirror
 
 **Files:**
 - Modify: `tests/landing-route-geometry.browser.mjs`
@@ -420,7 +415,7 @@ git commit -m "feat: demonstrate Doripe discovery and route flow"
 - Test: all landing tests and project build
 
 **Interfaces:**
-- Consumes: final page and scene selectors from Tasks 2–3.
+- Consumes: final page and scene selectors from Tasks 1–2.
 - Produces: production mirror identical to `public/home/index.html` and evidence that desktop/mobile layouts satisfy the design contract.
 
 - [ ] **Step 1: Update geometry selectors and add overflow checks**
