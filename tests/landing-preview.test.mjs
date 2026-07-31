@@ -61,6 +61,11 @@ test("landing preview serves the page and motion assets without exposing reposit
     assert.equal(stylesheet.status, 200);
     assert.match(stylesheet.headers.get("content-type"), /^text\/css/);
 
+    const productStyles = await fetch(`http://127.0.0.1:${address.port}/home/product-landing.css`);
+    assert.equal(productStyles.status, 200);
+    assert.match(productStyles.headers.get("content-type"), /^text\/css/);
+    assert.match(await productStyles.text(), /--page-bg:\s*#fff8db/i);
+
     const count = await fetch(`http://127.0.0.1:${address.port}/api/count`);
     assert.equal(count.status, 200);
     assert.deepEqual(await count.json(), { count: 10000 });

@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const home = await readFile(new URL("../public/home/index.html", import.meta.url), "utf8");
 const motionCss = await readFile(new URL("../public/home/landing-motion.css", import.meta.url), "utf8");
+const productCss = await readFile(new URL("../public/home/product-landing.css", import.meta.url), "utf8");
 
 function count(pattern) {
   return [...home.matchAll(pattern)].length;
@@ -12,22 +13,22 @@ function count(pattern) {
 test("home SEO uses the production domain and current product promise", () => {
   assert.doesNotMatch(home, /doripe\.vercel\.app/);
   assert.match(home, /<link rel="canonical" href="https:\/\/doripe\.kr\/"/);
-  assert.match(home, /사진에서 장소를 발견하고, 가까운 장소를 이어 오늘의 코스를/);
+  assert.match(home, /사진과 영상에서 가고 싶은 장소를 고르면/);
 });
 
-test("home removes fabricated signup counts while preserving the approved survey proof", () => {
-  assert.match(home, />\s*92\.1%\s*</);
+test("home removes fabricated signup counts while preserving the approved human-checked proof", () => {
+  assert.match(home, />\s*3,000\+\s*</);
   assert.doesNotMatch(home, /signupCount|fallback-count|\/api\/count|명이 Doripe를 먼저 확인했어요/);
 });
 
-test("home tells the inspire, explore, share story with three concise pains", () => {
-  for (const label of ["INSPIRE", "EXPLORE", "SHARE"]) {
+test("home tells the product-first story in four clear moments", () => {
+  for (const label of ["DISCOVER", "HUMAN CHECKED", "BUILD YOUR DAY", "CHANGE ONE"]) {
     assert.match(home, new RegExp(`>${label}<`));
   }
-  assert.equal(count(/class="chat-bubble /g), 3);
-  assert.match(home, /글보다 사진과 영상으로 분위기를 먼저 보고 싶어요/);
-  assert.match(home, /밥 먹고 갈 카페와 놀 거리도 따로 찾아야 해요/);
-  assert.match(home, /큐레이터가 고른 장소와 하루 코스를 따라가고 싶어요/);
+  assert.match(home, /검색어보다, 끌리는 장면부터/);
+  assert.match(home, /AI가 아무 곳이나 고르지 않아요/);
+  assert.match(home, /한 곳을 고르면, 하루가 이어져요/);
+  assert.match(home, /마음에 안 드는 곳만 바꾸세요/);
 });
 
 test("home uses local compiled styles and optimized loading priorities", () => {
@@ -52,7 +53,15 @@ test("mobile CTA visibility is driven by hero and final CTA visibility", () => {
 });
 
 test("green is primary while motion completion holds for a readable beat", () => {
-  assert.match(home, /--primary:\s*#0[0-9a-f]{5}/i);
-  assert.doesNotMatch(home, /--primary:\s*#0084ff/i);
-  assert.match(motionCss, /--scene-duration:\s*(?:8|9|10)(?:\.\d+)?s/);
+  assert.match(productCss, /--accent:\s*#0cc66c/i);
+  assert.doesNotMatch(productCss, /--primary:\s*#0084ff/i);
+  assert.doesNotMatch(motionCss, /animation-iteration-count:\s*infinite|\binfinite\b/);
+});
+
+test("home preserves the existing Doripe logo and removes generic AI styling", () => {
+  assert.match(home, /<img src="\/favicon\.svg"[^>]*class="[^"]*h-7 w-7/);
+  assert.match(home, /<span>Doripe<span class="text-doripe">\.<\/span><\/span>/);
+  assert.match(home, /\/home\/product-landing\.css/);
+  assert.doesNotMatch(home, /backdrop-filter|glow-field|liquid-nav|liquid-button/);
+  assert.doesNotMatch(motionCss, /animation-iteration-count:\s*infinite|\binfinite\b/);
 });

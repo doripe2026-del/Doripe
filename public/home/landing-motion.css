@@ -85,7 +85,7 @@
   border-radius: 22px;
   background: #fff;
   box-shadow: 0 28px 70px rgba(18, 50, 31, .13);
-  animation: heroScreen var(--scene-duration) ease-in-out infinite;
+  animation: heroScreen var(--scene-duration) ease-in-out;
 }
 
 .hero-feed-screen > img {
@@ -100,7 +100,7 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  animation: heroConnectors var(--scene-duration) ease-in-out infinite;
+  animation: heroConnectors var(--scene-duration) ease-in-out;
 }
 
 .hero-photo-connectors path {
@@ -111,7 +111,7 @@
   stroke-dasharray: 230;
   stroke-dashoffset: 230;
   filter: drop-shadow(0 4px 7px rgba(18, 202, 107, .18));
-  animation: heroConnectorDraw var(--scene-duration) ease-in-out infinite;
+  animation: heroConnectorDraw var(--scene-duration) ease-in-out;
   animation-play-state: inherit;
 }
 
@@ -123,7 +123,7 @@
   border-radius: 22px;
   background: #fff;
   box-shadow: 0 24px 58px rgba(18, 50, 31, .17);
-  animation: heroPhoto var(--scene-duration) cubic-bezier(.16, 1, .3, 1) infinite;
+  animation: heroPhoto var(--scene-duration) cubic-bezier(.16, 1, .3, 1);
 }
 
 .hero-photo-expansion--restaurant {
@@ -218,7 +218,7 @@
   box-shadow: 0 18px 40px rgba(18, 50, 31, .14);
   list-style: none;
   transform: translateX(50%);
-  animation: heroFlow var(--scene-duration) cubic-bezier(.16, 1, .3, 1) infinite;
+  animation: heroFlow var(--scene-duration) cubic-bezier(.16, 1, .3, 1);
 }
 
 .hero-flow-steps li {
@@ -306,7 +306,7 @@
 }
 
 .discovery-feed-screen {
-  animation: discoveryFeed var(--scene-duration) ease-in-out infinite;
+  animation: discoveryFeed var(--scene-duration) ease-in-out;
 }
 
 .discovery-feed-screen img,
@@ -327,7 +327,7 @@
   border-radius: 28px;
   background: #fff;
   box-shadow: 0 28px 70px rgba(18, 50, 31, .18);
-  animation: discoveryPhoto var(--scene-duration) ease-in-out infinite;
+  animation: discoveryPhoto var(--scene-duration) ease-in-out;
 }
 
 .discovery-place-photo > img {
@@ -385,7 +385,7 @@
   gap: 7px;
   color: #fff;
   text-shadow: 0 3px 8px rgba(0, 0, 0, .8);
-  animation: engagementPulse var(--scene-duration) ease-in-out infinite;
+  animation: engagementPulse var(--scene-duration) ease-in-out;
   animation-play-state: inherit;
 }
 
@@ -424,7 +424,7 @@
   background: rgba(255, 255, 255, .98);
   box-shadow: 0 18px 42px rgba(18, 35, 26, .17);
   color: #101712;
-  animation: discoveryQuote var(--scene-duration) cubic-bezier(.16, 1, .3, 1) infinite;
+  animation: discoveryQuote var(--scene-duration) cubic-bezier(.16, 1, .3, 1);
 }
 
 .discovery-quote--friend {
@@ -505,7 +505,7 @@
   width: 41%;
   aspect-ratio: 393 / 852;
   filter: contrast(1.07) saturate(1.08);
-  animation: nearbyScreen var(--scene-duration) ease-in-out infinite;
+  animation: nearbyScreen var(--scene-duration) ease-in-out;
 }
 
 .nearby-place-grid {
@@ -528,7 +528,7 @@
   border-radius: 20px;
   background: #fff;
   box-shadow: 0 18px 44px rgba(18, 50, 31, .14);
-  animation: nearbyCandidate var(--scene-duration) cubic-bezier(.16, 1, .3, 1) infinite;
+  animation: nearbyCandidate var(--scene-duration) cubic-bezier(.16, 1, .3, 1);
   animation-play-state: inherit;
 }
 
@@ -596,7 +596,7 @@
   border-radius: 20px;
   background: rgba(255, 255, 255, .98);
   box-shadow: 0 18px 44px rgba(18, 50, 31, .13);
-  animation: nearbyTray var(--scene-duration) ease-in-out infinite;
+  animation: nearbyTray var(--scene-duration) ease-in-out;
 }
 
 .nearby-course-tray > strong {
@@ -700,7 +700,7 @@
   stroke-dasharray: 1100;
   stroke-dashoffset: 1100;
   filter: drop-shadow(0 5px 9px rgba(18, 202, 107, .2));
-  animation: folderRouteDraw 7.2s ease-in-out infinite;
+  animation: folderRouteDraw 7.2s ease-in-out;
   animation-play-state: inherit;
 }
 
@@ -716,7 +716,7 @@
   border-radius: 20px;
   background: #fff;
   box-shadow: 0 22px 56px rgba(18, 50, 31, .16);
-  animation: folderPlace 7.2s cubic-bezier(.16, 1, .3, 1) infinite;
+  animation: folderPlace 7.2s cubic-bezier(.16, 1, .3, 1);
 }
 
 .folder-route-card--one {
@@ -776,7 +776,7 @@
   height: 39%;
   overflow: visible;
   filter: drop-shadow(0 24px 34px rgba(18, 118, 65, .18));
-  animation: folderComplete 7.2s cubic-bezier(.16, 1, .3, 1) infinite;
+  animation: folderComplete 7.2s cubic-bezier(.16, 1, .3, 1);
 }
 
 .day-folder {
@@ -792,7 +792,7 @@
   border: 0;
   background: transparent;
   box-shadow: none;
-  animation: folderComplete 7.2s cubic-bezier(.16, 1, .3, 1) infinite;
+  animation: folderComplete 7.2s cubic-bezier(.16, 1, .3, 1);
 }
 
 .day-folder__front {
@@ -855,7 +855,7 @@
   background: rgba(255, 255, 255, .97);
   box-shadow: 0 14px 34px rgba(18, 50, 31, .14);
   color: #17241b;
-  animation: courseReaction 7.2s cubic-bezier(.16, 1, .3, 1) infinite;
+  animation: courseReaction 7.2s cubic-bezier(.16, 1, .3, 1);
 }
 
 .course-reaction--saved { top: 17%; left: 3%; --reaction-x: 28px; --reaction-y: 34px; }

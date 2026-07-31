@@ -12,11 +12,14 @@ test("landing copy blocks and every notify CTA match the approved surface", () =
   assert.doesNotThrow(() => assertProtectedLandingSurface(home));
   const surface = extractProtectedLandingSurface(home);
   assert.equal(surface.notifyCtas.length, 4);
-  assert.ok(surface.copyBlocks.length >= 25);
+  assert.equal(surface.copyBlocks.length, 21);
 });
 
 test("changing or removing one protected copy block fails the contract", () => {
-  const changed = home.replace("감도 높은 사진에서,", "마음에 드는 사진에서,");
+  const changed = home.replace(
+    "매번 식당 가고, 카페만 가시나요?",
+    "오늘 뭐 하지 고민되시나요?",
+  );
   assert.throws(
     () => assertProtectedLandingSurface(changed),
     /protected landing copy/i,
