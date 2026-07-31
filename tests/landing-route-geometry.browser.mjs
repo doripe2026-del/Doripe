@@ -318,6 +318,7 @@ try {
       scene.dataset.motionState = 'final';
       const stage = scene.getBoundingClientRect();
       const calculations = [...scene.querySelectorAll('.route-calc-card')];
+      const calculationPanel = scene.querySelector('.route-calculations');
       const places = [...scene.querySelectorAll('.route-place-card')];
       const points = [...scene.querySelectorAll('.route-point')];
       const complete = scene.querySelector('.route-complete');
@@ -356,6 +357,20 @@ try {
           range.selectNodeContents(value);
           return range.getClientRects().length;
         }),
+        calculationWidthRatio: calculationPanel.getBoundingClientRect().width / stage.width,
+        calculationLabelRatios: calculations.map((card) => (
+          parseFloat(getComputedStyle(card.querySelector('small')).fontSize)
+          / parseFloat(getComputedStyle(card.querySelector('strong')).fontSize)
+        )),
+        placeNameRatios: places.map((place) => (
+          parseFloat(getComputedStyle(place.querySelector('strong')).fontSize)
+          / parseFloat(getComputedStyle(calculations[0].querySelector('strong')).fontSize)
+        )),
+        walkingIconVisible: (() => {
+          const icon = scene.querySelector('.route-calc-card--walk svg');
+          const rect = icon?.getBoundingClientRect();
+          return Boolean(rect) && rect.width > 0 && rect.height > 0;
+        })(),
       };
     })()`);
     assert.equal(routeLayout.calculationCount, 2, `${name} route scene needs two calculation cards`);
@@ -370,6 +385,16 @@ try {
       routeLayout.calculationValueLines.every((lines) => lines === 1),
       `${name} route calculation values must stay on one line: ${JSON.stringify(routeLayout.calculationValueLines)}`,
     );
+    assert.ok(routeLayout.calculationWidthRatio >= 0.88, `${name} calculation cards must span the scene width`);
+    assert.ok(
+      routeLayout.calculationLabelRatios.every((ratio) => ratio >= 0.62),
+      `${name} calculation labels must remain close in size to their values: ${JSON.stringify(routeLayout.calculationLabelRatios)}`,
+    );
+    assert.ok(
+      routeLayout.placeNameRatios.every((ratio) => ratio >= 0.62),
+      `${name} place names must remain close in size to the calculation value: ${JSON.stringify(routeLayout.placeNameRatios)}`,
+    );
+    assert.equal(routeLayout.walkingIconVisible, true, `${name} walking metric needs a visible walking-person icon`);
     const heroFinalState = await evaluate(client, `(() => {
       const hero = document.getElementById('landingMotionHero');
       const terminal = hero.querySelector('[data-motion-terminal]');

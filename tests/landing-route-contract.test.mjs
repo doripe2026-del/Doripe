@@ -68,6 +68,7 @@ test("route workbench visibly balances budget and walking distance", () => {
   for (const copy of ["현재 예상 비용", "38,000원", "장소 간 이동", "도보 18분", "조건에 맞는 코스 완성"]) {
     assert.match(route, new RegExp(copy));
   }
+  assert.match(route, /route-calc-card--walk[^>]*>[\s\S]*?<span[^>]*>\s*<svg\b[\s\S]*?<\/svg>\s*<\/span>/);
   for (const name of [
     "routeCalcBudget",
     "routeCalcWalk",
