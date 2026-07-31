@@ -197,6 +197,25 @@ try {
       }
     })()`);
     await sleep(120);
+    const heroFinalPose = await evaluate(client, `(() => {
+      const hero = document.getElementById('landingMotionHero');
+      const terminal = hero.querySelector('[data-motion-terminal]');
+      hero.dataset.motionState = 'playing';
+      terminal.dispatchEvent(new AnimationEvent('animationend', {
+        animationName: terminal.dataset.motionTerminal,
+        bubbles: true,
+      }));
+      const angle = (selector) => {
+        const matrix = new DOMMatrixReadOnly(getComputedStyle(hero.querySelector(selector)).transform);
+        return Math.round(Math.atan2(matrix.b, matrix.a) * 180 / Math.PI * 10) / 10;
+      };
+      return {
+        state: hero.dataset.motionState,
+        discover: angle('.hero-device--discover'),
+        route: angle('.hero-device--route'),
+      };
+    })()`);
+    assert.deepEqual(heroFinalPose, { state: "final", discover: -7, route: 7 });
     const report = await evaluate(client, `(() => {
       document.querySelectorAll('[data-motion-scene]').forEach((scene) => { scene.dataset.motionState = 'final'; });
       const round = (value) => Math.round(value * 100) / 100;

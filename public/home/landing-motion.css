@@ -22,7 +22,6 @@
   opacity: 1;
 }
 
-.landing-motion[data-motion-state="final"] .hero-device,
 .landing-motion[data-motion-state="final"] .discovery-phone,
 .landing-motion[data-motion-state="final"] .discovery-selection,
 .landing-motion[data-motion-state="final"] .review-sheet,
@@ -33,6 +32,10 @@
 .landing-motion[data-motion-state="final"] .replacement-kept {
   transform: none;
 }
+
+.landing-motion[data-motion-state="final"] .hero-device--discover { transform: rotate(-7deg); }
+.landing-motion[data-motion-state="final"] .hero-device--anchor { transform: none; }
+.landing-motion[data-motion-state="final"] .hero-device--route { transform: rotate(7deg); }
 
 .hero-device,
 .discovery-phone,
@@ -74,9 +77,17 @@
 }
 
 .hero-device--discover { top: 7%; left: 12%; width: 33%; height: 78%; transform: rotate(-7deg); }
-.hero-device--anchor { top: 27%; left: 40%; width: 33%; height: 27%; padding: 4px; border-radius: 15px; animation-delay: .22s; }
+.hero-device--anchor { top: 13%; left: 38%; z-index: 3; width: 35%; height: 72%; padding: 4px; border-radius: 18px; animation-delay: .22s; }
 .hero-device--route { right: 8%; bottom: 8%; width: 30%; height: 56%; transform: rotate(7deg); animation-delay: .44s; }
-.hero-device--anchor img { object-fit: cover; }
+.selected-place-screen { display: grid; grid-template-rows: auto 45% 1fr; width: 100%; height: 100%; overflow: hidden; border-radius: 13px; background: var(--surface); }
+.selected-place-screen header { display: flex; align-items: center; justify-content: space-between; padding: 7px 8px; background: var(--surface); color: var(--ink); font-size: 9px; font-weight: 800; }
+.selected-place-screen header b { color: #087d43; }
+.selected-place-screen > img { width: 100%; height: 100%; object-fit: cover; }
+.selected-place-screen__details { display: grid; align-content: start; gap: 3px; padding: 8px; color: var(--ink); }
+.selected-place-screen__details small { color: #526052; font-size: 8px; }
+.selected-place-screen__details strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.selected-place-screen__details p { margin: 0; color: #526052; font-size: 8px; line-height: 1.3; }
+.selected-place-screen__details span { margin-top: 3px; padding: 6px 4px; border: 1px solid var(--ink); border-radius: 6px; background: var(--accent); font-size: 8px; font-weight: 800; text-align: center; }
 
 @keyframes heroDeviceEnter {
   from { opacity: 0; transform: translateY(22px) scale(.92); }
@@ -160,6 +171,7 @@
 .review-sheet li div { display: grid; gap: 3px; min-width: 0; }
 .review-sheet li strong { overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
 .review-sheet li span { color: #526052; font-size: 12px; }
+.review-sheet li time { color: #667066; font: 700 9px/1.2 var(--font-latin); }
 .review-sheet li b { padding: 5px 6px; border: 1px solid #087d43; border-radius: 6px; color: #087d43; font-size: 10px; }
 
 @keyframes reviewRise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }

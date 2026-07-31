@@ -22,14 +22,25 @@ test("hero demonstrates discovery, anchor selection, and route completion", () =
   assert.equal(count(hero, /class="hero-device/g), 3);
   assert.match(hero, /hero-discover-feed\.avif/);
   assert.match(hero, /c5-route-view\.avif/);
-  assert.match(hero, /data-product-step="discover"/);
-  assert.match(hero, /data-product-step="route"/);
+  for (const role of ["feed", "selected-place", "completed-route"]) {
+    assert.equal(count(hero, new RegExp(`data-product-screen-role="${role}"`, "g")), 1);
+  }
+  const selectedPlace = hero.slice(
+    hero.indexOf('data-product-screen-role="selected-place"'),
+    hero.indexOf('data-product-screen-role="completed-route"'),
+  );
+  assert.match(selectedPlace, /campaign-activity\.avif/);
+  assert.match(selectedPlace, /selected-place-screen/);
+  assert.match(selectedPlace, /이 장소에서 시작하기/);
 });
 
 test("verification shows human review evidence without curator route mode", () => {
   const verification = scene("motionSceneVerification", '<div class="product-copy');
   assert.match(verification, /data-verification="human"/);
-  assert.match(verification, /최근 검토/);
+  assert.match(verification, /data-ui-example="true"/);
+  assert.equal(count(verification, /data-review-neighborhood=/g), 3);
+  assert.equal(count(verification, /data-reviewed-at=/g), 3);
+  assert.equal(count(verification, /<time[^>]*datetime="2026-07-\d{2}"[^>]*>2026\.07\.\d{2} 검토<\/time>/g), 3);
   assert.doesNotMatch(verification, /큐레이터 코스 그대로|원본 코스/);
 });
 

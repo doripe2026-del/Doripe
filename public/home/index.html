@@ -63,13 +63,13 @@
       <a href="/notify" data-cta-location="hero" class="primary-cta group">알림신청</a>
     </div>
     <div id="landingMotionHero" class="product-scene landing-motion landing-motion--hero" data-product-scene data-motion-scene data-motion-state="final" role="img" aria-label="사진에서 장소를 발견하고, 한 곳을 고른 뒤 오늘의 코스를 확인하는 화면">
-      <figure class="hero-device hero-device--discover" data-motion-layer data-product-step="discover"><img src="/img/landing-motion/hero-discover-feed.avif" width="590" height="1278" loading="eager" decoding="async" fetchpriority="high" alt="" /><figcaption>사진으로 발견</figcaption></figure>
-      <figure class="hero-device hero-device--anchor" data-motion-layer data-product-step="anchor"><img src="/img/landing-motion/campaign-activity.avif" width="1000" height="750" loading="eager" decoding="async" alt="" /><figcaption>가고 싶은 곳 선택</figcaption></figure>
-      <figure class="hero-device hero-device--route" data-motion-layer data-motion-terminal="heroDeviceEnter" data-product-step="route"><img src="/img/landing-motion/c5-route-view.avif" width="590" height="1275" loading="eager" decoding="async" alt="" /><figcaption>오늘의 순서 확인</figcaption></figure>
+      <figure class="hero-device hero-device--discover" data-motion-layer data-product-step="discover" data-product-screen-role="feed" aria-label="사진 피드 화면"><img src="/img/landing-motion/hero-discover-feed.avif" width="590" height="1278" loading="eager" decoding="async" fetchpriority="high" alt="" /><figcaption>사진으로 발견</figcaption></figure>
+      <figure class="hero-device hero-device--anchor" data-motion-layer data-product-step="anchor" data-product-screen-role="selected-place" aria-label="선택한 장소 화면"><div class="selected-place-screen"><header><span>장소</span><b>저장</b></header><img src="/img/landing-motion/campaign-activity.avif" width="1000" height="750" loading="eager" decoding="async" alt="" /><div class="selected-place-screen__details"><small>성수동 · 전시</small><strong>느린 전시</strong><p>사진에서 고른 시작 장소</p><span>이 장소에서 시작하기</span></div></div></figure>
+      <figure class="hero-device hero-device--route" data-motion-layer data-motion-terminal="heroDeviceEnter" data-product-step="route" data-product-screen-role="completed-route" aria-label="완성된 코스 화면"><img src="/img/landing-motion/c5-route-view.avif" width="590" height="1275" loading="eager" decoding="async" alt="" /><figcaption>오늘의 순서 확인</figcaption></figure>
     </div>
   </section>
 
-  <section id="discoverySection" class="product-section">
+  <section id="discoverySection" class="product-section" data-section-view="discovery" data-section-step="1">
     <div class="product-copy section-copy">
       <p data-protected-copy="discover-kicker" class="section-kicker">DISCOVER</p>
       <h2 data-protected-copy="discover-title">검색어보다, 끌리는 장면부터.</h2>
@@ -82,18 +82,18 @@
     </div>
   </section>
 
-  <section id="verificationSection" class="product-section section-reverse">
+  <section id="verificationSection" class="product-section section-reverse" data-section-view="verification" data-section-step="2">
     <div class="product-copy section-copy">
       <p data-protected-copy="verify-kicker" class="section-kicker">HUMAN CHECKED</p>
       <h2 data-protected-copy="verify-title">AI가 아무 곳이나 고르지 않아요.</h2>
       <p data-protected-copy="verify-text">사람이 직접 검토한 장소 안에서만 취향에 맞는 후보를 찾습니다.</p>
     </div>
     <div id="motionSceneVerification" class="product-scene landing-motion landing-motion--verification" data-product-scene data-motion-scene data-motion-state="final" data-verification="human" role="img" aria-label="사람이 최근 검토한 장소 정보를 확인하는 화면">
-      <div class="review-sheet" data-motion-layer data-motion-terminal="reviewRise"><div class="review-sheet__top"><strong>사람이 확인한 장소</strong><span>최근 검토</span></div><ul><li><img src="/img/landing-motion/campaign-restaurant.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><strong>한 끼의 온도</strong><span>식사 · 데이트</span></div><b>확인</b></li><li><img src="/img/landing-motion/campaign-cafe.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><strong>창가의 오후</strong><span>카페 · 대화</span></div><b>확인</b></li><li><img src="/img/landing-motion/campaign-activity.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><strong>느린 전시</strong><span>전시 · 혼자</span></div><b>확인</b></li></ul></div>
+      <div class="review-sheet" data-motion-layer data-motion-terminal="reviewRise" data-ui-example="true"><div class="review-sheet__top"><strong>사람이 확인한 장소</strong><span>검토 화면 예시</span></div><ul><li data-review-neighborhood="연남동" data-reviewed-at="2026-07-28"><img src="/img/landing-motion/campaign-restaurant.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><strong>한 끼의 온도</strong><span>연남동 · 식사</span><time datetime="2026-07-28">2026.07.28 검토</time></div><b>확인</b></li><li data-review-neighborhood="서촌" data-reviewed-at="2026-07-29"><img src="/img/landing-motion/campaign-cafe.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><strong>창가의 오후</strong><span>서촌 · 카페</span><time datetime="2026-07-29">2026.07.29 검토</time></div><b>확인</b></li><li data-review-neighborhood="성수동" data-reviewed-at="2026-07-30"><img src="/img/landing-motion/campaign-activity.avif" width="1000" height="750" loading="lazy" decoding="async" alt="" /><div><strong>느린 전시</strong><span>성수동 · 전시</span><time datetime="2026-07-30">2026.07.30 검토</time></div><b>확인</b></li></ul></div>
     </div>
   </section>
 
-  <section id="routeSection" class="product-section">
+  <section id="routeSection" class="product-section" data-section-view="route" data-section-step="3">
     <div class="product-copy section-copy">
       <p data-protected-copy="route-kicker" class="section-kicker">BUILD YOUR DAY</p>
       <h2 data-protected-copy="route-title">한 곳을 고르면, 하루가 이어져요.</h2>
@@ -105,7 +105,7 @@
     </div>
   </section>
 
-  <section id="replacementSection" class="product-section section-reverse">
+  <section id="replacementSection" class="product-section section-reverse" data-section-view="replacement" data-section-step="4">
     <div class="product-copy section-copy">
       <p data-protected-copy="swap-kicker" class="section-kicker">CHANGE ONE</p>
       <h2 data-protected-copy="swap-title">마음에 안 드는 곳만 바꾸세요.</h2>
@@ -119,7 +119,7 @@
   </section>
 </main>
 
-<section id="finalCtaSection" class="final-cta">
+<section id="finalCtaSection" class="final-cta" data-section-view="final" data-section-step="5">
   <div><h2 data-protected-copy="final-title">끌리는 장소 하나만 고르세요.</h2><p data-protected-copy="final-sub">나머지 하루는 Doripe가 이어드릴게요.</p><a href="/notify" data-cta-location="final" class="primary-cta group">알림신청</a></div>
 </section>
 
@@ -148,6 +148,19 @@
     const visibleSections = new Set();
     const mobileBarObserver = new IntersectionObserver((entries) => { entries.forEach((entry) => entry.isIntersecting ? visibleSections.add(entry.target.id) : visibleSections.delete(entry.target.id)); mobileNotifyBar.classList.toggle('is-hidden', visibleSections.has('heroSection') || visibleSections.has('finalCtaSection')); }, { threshold: 0.12 });
     mobileBarObserver.observe(heroSection); mobileBarObserver.observe(finalCtaSection);
+  }
+  const trackedSections = new Set();
+  const productSections = [...document.querySelectorAll('[data-section-view]')];
+  if (productSections.length && typeof window.IntersectionObserver === 'function') {
+    const sectionViewObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const section = entry.target.dataset.sectionView;
+        if (!entry.isIntersecting || trackedSections.has(section)) return;
+        trackedSections.add(section);
+        trackEvent({ type:'section_view', section, step:Number(entry.target.dataset.sectionStep) });
+      });
+    }, { threshold: 0.35 });
+    productSections.forEach((section) => sectionViewObserver.observe(section));
   }
 </script>
 <script type="module" src="/home/landing-motion.js"></script>
