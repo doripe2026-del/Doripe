@@ -328,6 +328,7 @@ const emptyStats: AdminStats = {
 };
 
 const adminBasePath = "";
+const adminRouteBasePath = "/old-admin";
 const UNCATEGORIZED_CATEGORY_ID = "category-uncategorized";
 const UNCATEGORIZED_CATEGORY_NAME = "미분류";
 const KAKAO_POSTCODE_SCRIPT_ID = "kakao-postcode-script";
@@ -346,7 +347,7 @@ function adminApiPath(path: string) {
 }
 
 function adminAssetPath(path: string) {
-  return `/admin${path}`;
+  return `${adminRouteBasePath}${path}`;
 }
 
 function loadKakaoPostcodeScript() {
@@ -582,8 +583,7 @@ function validSubTabFor(tabId: TabId, value: string | undefined): SubTabId | nul
 }
 
 function currentAdminRouteBasePath(pathname = typeof window === "undefined" ? "" : window.location.pathname) {
-  if (adminBasePath) return adminBasePath;
-  return pathname === "/admin" || pathname.startsWith("/admin/") ? "/admin" : "";
+  return pathname === adminRouteBasePath || pathname.startsWith(`${adminRouteBasePath}/`) ? adminRouteBasePath : "";
 }
 
 function stripAdminBasePath(pathname: string) {
@@ -4096,7 +4096,7 @@ function MediaLibrary({
             </div>
           </div>
           {localMessage ? <div className="inline-warning">{localMessage}</div> : null}
-          <div className="figma-section-label"><strong>사진 미리보기</strong><a href={`${adminBasePath}/content/photo_management`}>사진관리하기</a></div>
+          <div className="figma-section-label"><strong>사진 미리보기</strong><a href={`${currentAdminRouteBasePath()}/content/photo_management`}>사진관리하기</a></div>
           <div className="figma-card-photo-strip">
             {Array.from({ length: 5 }).map((_, index) => {
               const photo = previewPhotos[index];

@@ -19,7 +19,7 @@
 ## 허용 구조
 
 - `public/home`: 홈페이지, notify, 회사/약관 페이지
-- `public/admin`, `src/admin-*`, `api/admin`: 관리자 페이지
+- `public/old-admin`, `src/admin-*`, `api/admin`: 기존 제품 관리자 페이지 (`/old-admin`)
 - `public/app`: 앱 웹 버전
 - `public/blog`: 블로그
 - `api`: Vercel API

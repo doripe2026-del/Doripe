@@ -10,7 +10,8 @@ This repository tracks only the code used for the Doripe web properties.
 ## Structure
 
 - `public/home`: `doripe.kr`, `/business`, `/company`, `/notify`, `/privacy`, `/terms`
-- `public/admin`: `doripe.kr/admin`
+- `public/old-admin`: 기존 제품 관리자 (`doripe.kr/old-admin`)
+- `doripe.kr/admin`: 기존 인터뷰 관리자 프로젝트로 이동
 - `public/app`: `doripe.kr/app`
 - `public/blog`: `doripe.kr/blog`
 - `api`: Vercel API routes

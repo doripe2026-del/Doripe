@@ -7,7 +7,8 @@ const css = await readFile(new URL("../public/home/landing-motion.css", import.m
 
 function scene(id, nextMarker) {
   const start = home.indexOf(`id="${id}"`);
-  const end = home.indexOf(nextMarker, start);
+  const next = home.indexOf(nextMarker, start);
+  const end = next > start ? next : home.indexOf("</main>", start);
   assert.ok(start >= 0 && end > start, `could not isolate ${id}`);
   return home.slice(start, end);
 }
@@ -16,59 +17,92 @@ function count(source, pattern) {
   return [...source.matchAll(pattern)].length;
 }
 
-test("hero uses one complete feed and three expanded photos with social identities", () => {
-  const hero = scene("landingMotionHero", "</section>");
-  assert.match(hero, /class="hero-feed-screen"/);
-  assert.match(hero, /\/img\/landing-motion\/hero-discover-feed\.avif/);
-  assert.equal(count(hero, /class="hero-photo-expansion/g), 3);
-  assert.ok(count(hero, /class="hero-profile-chip/g) >= 3);
-  assert.equal(count(hero, /data-profile-kind="friend"/g), 2);
-  assert.ok(count(hero, /data-profile-kind="curator"/g) >= 1);
-});
-
-test("discovery overlays large icon-only engagement counts on the place photo", () => {
-  const discovery = scene("motionSceneDiscovery", '<div class="journey-copy');
-  assert.match(discovery, /\/img\/landing-motion\/hero-discover-feed\.avif/);
-  assert.match(discovery, /class="discovery-place-photo"/);
-  assert.equal(count(discovery, /class="discovery-quote/g), 2);
-  assert.equal(count(discovery, /class="photo-engagement__item/g), 3);
-  assert.match(discovery, /data-engagement="likes"[\s\S]*?>1,284</);
-  assert.match(discovery, /data-engagement="comments"[\s\S]*?>96</);
-  assert.match(discovery, /data-engagement="saves"[\s\S]*?>312</);
-  assert.doesNotMatch(discovery, /Engagement bar|댓글 96|저장 312/);
-  assert.match(css, /\.photo-engagement\s*\{[^}]*position:\s*absolute/s);
-});
-
-test("nearby uses C5 and exactly three photo candidates", () => {
-  const nearby = scene("motionSceneNearby", "</div>\n            </div>\n          </article>");
-  assert.match(nearby, /c5-route-view\.avif/);
-  assert.match(nearby, /c5-route-view\.avif[^>]*loading="lazy"/);
-  assert.equal(count(nearby, /class="nearby-place-card/g), 3);
-  assert.equal(count(nearby, /data-course-candidate="[123]"/g), 3);
-  assert.equal(count(nearby, /class="nearby-tray__item/g), 3);
-  assert.doesNotMatch(nearby, /data-course-candidate="4"/);
-});
-
-test("course connects three place cards into a social folder without navigation", () => {
-  const course = scene("motionSceneCourse", '<div class="journey-copy');
-  assert.equal(count(course, /class="folder-route-card/g), 3);
-  assert.match(course, /class="folder-route-line"/);
-  assert.equal(count(course, /<path d=/g), 1);
-  assert.match(css, /course-map-background\.jpg/);
-  assert.match(course, /class="day-folder-back"/);
-  assert.match(course, /class="day-folder"/);
-  assert.match(course, /class="day-folder__label"/);
-  assert.match(course, /M1\.5 10\.146V6a3 3 0 0 1 3-3/);
-  assert.match(course, /M19\.5 21a3 3 0 0 0 3-3/);
-  assert.equal(count(course, /class="course-reaction /g), 5);
-  for (const reaction of ["saved", "invite", "curator", "likes", "complete"]) {
-    assert.match(course, new RegExp(`data-course-reaction="${reaction}"`));
+test("hero demonstrates one coherent outing AI request and completed route", () => {
+  const hero = scene("landingMotionHero", 'id="discoverySection"');
+  assert.equal(count(hero, /class="outing-app outing-app--hero"/g), 1);
+  assert.equal(count(hero, /data-product-screen-role="outing-ai"/g), 1);
+  assert.equal(count(hero, /data-product-screen-role="completed-route"/g), 1);
+  for (const copy of ["성수", "데이트", "3시간 코스 짜줘", "좋아! 코스를 만들었어", "38,000원", "도보 18분"]) {
+    assert.match(hero, new RegExp(copy));
   }
-  assert.match(course, /여기 저장했어요/);
-  assert.match(course, /다음 주에 같이 가자!/);
-  assert.match(course, /이 코스 진짜 좋아요/);
-  assert.match(course, /코스 저장 완료/);
-  assert.doesNotMatch(course, /navigation-handoff|navigation-marker|길찾기/);
+  assert.match(hero, /data-motion-terminal="heroCourseCardEnter"/);
+});
+
+test("discovery selects one masonry photo and expands one place card", () => {
+  const discovery = scene("motionSceneDiscovery", '<div class="product-copy');
+  assert.equal(count(discovery, /class="feed-tile\b/g), 7);
+  assert.equal(count(discovery, /class="feed-video"/g), 3);
+  assert.equal(count(discovery, /class="discovery-detail-card"/g), 1);
+  assert.equal(count(discovery, /class="discovery-flying-photo"/g), 1);
+  assert.equal(count(discovery, /class="feed-tile feed-tile--selected"/g), 1);
+  assert.match(discovery, /data-motion-terminal="discoveryDetailExpand"/);
+  assert.match(discovery, /<div[^>]*><strong>르니드 파티세리<\/strong><\/div>/);
+  assert.doesNotMatch(discovery, /성수 · 디저트/);
+  assert.doesNotMatch(discovery, /media-card--secondary/);
+});
+
+test("verification shows one official curator and three liked places", () => {
+  const verification = scene("motionSceneVerification", '<div class="product-copy');
+  assert.match(verification, /data-verification="human"/);
+  assert.match(verification, /data-ui-example="true"/);
+  assert.match(verification, /data-curator-profile="seoyeon"/);
+  assert.match(verification, /curator-seoyeon\.avif/);
+  assert.equal(count(verification, /data-curated-place=/g), 3);
+  assert.equal(count(verification, /data-curated-course=/g), 1);
+  assert.match(verification, /서연 큐레이터/);
+  assert.doesNotMatch(verification, /FOUNDING CURATOR/);
+  assert.equal(count(verification, /class="curator-polaroid\b/g), 3);
+  assert.equal(count(verification, /class="polaroid-tape\b/g), 3);
+  assert.equal(count(verification, /class="polaroid-like"/g), 3);
+  assert.match(css, /@keyframes curatorGlassExpand/);
+  assert.match(css, /\.curator-glass\s*{[^}]*border-radius:\s*999px/);
+  assert.match(css, /animation:\s*curatorGlassExpand\s+var\(--motion-cycle\)[^;]*\binfinite\b/);
+});
+
+test("route workbench visibly balances budget and walking distance", () => {
+  const route = scene("motionSceneRoute", '<div class="product-copy');
+  assert.equal(count(route, /class="route-calc-card\b/g), 2);
+  assert.equal(count(route, /class="route-place-card\b/g), 3);
+  assert.equal(count(route, /class="route-point\b/g), 3);
+  assert.equal(count(route, /class="route-complete\b/g), 1);
+  for (const copy of ["현재 예상 비용", "38,000원", "장소 간 이동", "도보 18분", "조건에 맞는 코스 완성"]) {
+    assert.match(route, new RegExp(copy));
+  }
+  assert.match(route, /route-calc-card--walk[^>]*>[\s\S]*?<span[^>]*>\s*<svg\b[\s\S]*?<\/svg>\s*<\/span>/);
+  for (const name of [
+    "routeCalcBudget",
+    "routeCalcWalk",
+    "routePlaceMeal",
+    "routePlaceWalk",
+    "routePlaceCafe",
+    "routeConnectionDraw",
+    "routeCompleteReveal",
+  ]) {
+    assert.match(css, new RegExp(`animation:\\s*${name}\\s+var\\(--motion-cycle\\)[^;]*\\binfinite\\b`));
+  }
+});
+
+test("replacement changes one place while keeping the rest of the route", () => {
+  const replacement = scene("motionSceneReplacement", '<div class="product-copy');
+  assert.equal(count(replacement, /class="hero-request\b/g), 2);
+  assert.equal(count(replacement, /class="hero-ai-message\b/g), 2);
+  assert.equal(count(replacement, /class="hero-course\b/g), 2);
+  assert.equal(count(replacement, /data-route-item=/g), 3);
+  assert.equal(count(replacement, /data-replace-target="true"/g), 1);
+  assert.match(replacement, /data-chat-turn="initial-request"/);
+  assert.match(replacement, /data-chat-turn="initial-response"/);
+  assert.match(replacement, /data-chat-turn="change-request"/);
+  assert.match(replacement, /data-chat-turn="change-response"/);
+  assert.match(replacement, /마지막은 조금 더 따뜻한<br \/>분위기였으면 좋겠어/);
+  assert.match(replacement, /좋아! 마지막 장소만 바꿨어/);
+  assert.match(replacement, /class="replace-media"/);
+  assert.match(replacement, /class="replace-complete"/);
+  assert.doesNotMatch(replacement, /replacement-phone-fragment|replacement-route-line|replacement-kept/);
+  assert.match(css, /\.landing-motion--replacement\s*{[^}]*--motion-cycle:\s*8\.4s/);
+  assert.match(css, /animation:\s*replacementChatScroll\s+var\(--motion-cycle\)[^;]*\binfinite\b/);
+  assert.match(css, /animation:\s*replacementFollowupEnter\s+var\(--motion-cycle\)[^;]*\binfinite\b/);
+  assert.match(css, /animation:\s*replacementReplyEnter\s+var\(--motion-cycle\)[^;]*\binfinite\b/);
+  assert.match(css, /animation:\s*replaceOnePlace\s+var\(--motion-cycle\)[^;]*\binfinite\b/);
 });
 
 test("all motion photos are optimized and responsive rules are present", () => {
@@ -82,20 +116,10 @@ test("all motion photos are optimized and responsive rules are present", () => {
   assert.doesNotMatch(css, /font-size\s*:[^;}]*(?:vw|vh|vmin|vmax|cqw|cqh)/i);
 });
 
-test("nested discovery and save animations inherit the scene playback clock", () => {
-  for (const selector of ["photo-engagement__item", "nearby-place-card"]) {
-    assert.match(css, new RegExp(`\\.${selector}\\s*\\{[^}]*animation-play-state:\\s*inherit`, "s"));
+test("every product scene has a useful no-script final state", () => {
+  for (const sceneId of ["landingMotionHero", "motionSceneDiscovery", "motionSceneVerification", "motionSceneRoute", "motionSceneReplacement"]) {
+    assert.match(home, new RegExp(`id="${sceneId}"[\\s\\S]{0,220}?data-motion-state="final"`));
   }
-  assert.doesNotMatch(css, /\.folder-route-card--(?:two|three)\s*\{[^}]*animation-delay/s);
-});
-
-test("course moves all three places into the route folder at the same handoff", () => {
-  for (const animation of ["folderRouteDraw", "folderPlace", "folderComplete", "courseReaction"]) {
-    assert.match(css, new RegExp(`animation:\\s*${animation}\\s+7\\.2s`));
-  }
-  assert.match(css, /@keyframes folderRouteDraw\s*\{[\s\S]*?50%, 54%[^}]*stroke-dashoffset:\s*0;[\s\S]*?58%, 99%[^}]*opacity:\s*0;/);
-  assert.match(css, /@keyframes folderPlace\s*\{[\s\S]*?60%[^}]*var\(--start-left\)[\s\S]*?70%[^}]*left:\s*50%/);
-  assert.match(css, /\.day-folder-back\s*\{[^}]*top:\s*50%;[^}]*left:\s*50%;/s);
-  assert.match(css, /\.day-folder\s*\{[^}]*top:\s*50%;[^}]*left:\s*50%;/s);
-  assert.doesNotMatch(css, /\.folder-route-card--(?:two|three)\s*\{[^}]*animation-delay/s);
+  assert.match(css, /\binfinite\b/i);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
 });
