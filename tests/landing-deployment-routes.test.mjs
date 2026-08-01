@@ -7,7 +7,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (path) => readFileSync(`${root}/${path}`, "utf8");
 const vercel = JSON.parse(read("vercel.json"));
 
-test("notify keeps the existing production experience", () => {
+test("notify deploy source stays mirrored", () => {
   assert.equal(read("public/notify/index.html"), read("public/home/notify.html"));
   assert.deepEqual(
     vercel.rewrites.find(({ source }) => source === "/notify"),

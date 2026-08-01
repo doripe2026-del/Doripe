@@ -145,15 +145,13 @@
 .polaroid-tape--yellow { background: #f1cf65; }
 .polaroid-tape--blue { background: #91c8db; transform: translateX(-50%) rotate(3deg); }
 .polaroid-tape--pink { background: #eba7b5; transform: translateX(-50%) rotate(-1deg); }
-.curator-profile { animation: curatorProfileLoop var(--motion-cycle) cubic-bezier(.2, .8, .2, 1) infinite both; }
 .curator-glass { animation: curatorGlassExpand var(--motion-cycle) cubic-bezier(.2, .8, .2, 1) infinite both; }
 .curator-glass strong span { animation: curatorGlassCopy var(--motion-cycle) cubic-bezier(.2, .8, .2, 1) infinite both; }
 .curator-polaroid--meal { animation: curatorPolaroidMeal var(--motion-cycle) cubic-bezier(.2, .8, .2, 1) infinite both; }
 .curator-polaroid--alley { animation: curatorPolaroidAlley var(--motion-cycle) cubic-bezier(.2, .8, .2, 1) infinite both; }
 .curator-polaroid--cafe { animation: curatorPolaroidCafe var(--motion-cycle) cubic-bezier(.2, .8, .2, 1) infinite both; }
-@keyframes curatorProfileLoop { 0%, 8% { opacity: .3; transform: translateY(22px) rotate(-3deg); } 20%, 92% { opacity: 1; transform: rotate(-3deg); } 100% { opacity: .3; transform: translateY(-10px) rotate(-3deg); } }
 @keyframes curatorGlassExpand { 0%, 18% { width: var(--curator-glass-size); opacity: 0; border-radius: 999px; transform: scale(.72); } 23% { width: var(--curator-glass-size); opacity: 1; border-radius: 999px; transform: scale(1.05); } 32%, 90% { width: var(--curator-glass-width); opacity: 1; border-radius: 999px; transform: none; } 96%, 100% { width: var(--curator-glass-width); opacity: 0; border-radius: 999px; transform: translateY(-5px); } }
-@keyframes curatorGlassCopy { 0%, 27% { opacity: 0; transform: translateX(-8px); } 36%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: translateY(-3px); } }
+@keyframes curatorGlassCopy { 0%, 32% { opacity: 0; transform: translateX(-8px); } 35%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: translateY(-3px); } }
 @keyframes curatorPolaroidMeal { 0%, 18% { opacity: 0; transform: translateY(-42px) rotate(-12deg) scale(.82); } 32%, 89% { opacity: 1; transform: rotate(-6deg); } 94% { transform: rotate(-6deg) scale(1.025); } 100% { opacity: 0; transform: translateY(18px) rotate(-6deg); } }
 @keyframes curatorPolaroidAlley { 0%, 21% { opacity: 0; transform: translateY(-42px) rotate(11deg) scale(.82); } 35%, 89% { opacity: 1; transform: rotate(5deg); } 94% { transform: rotate(5deg) scale(1.025); } 100% { opacity: 0; transform: translateY(18px) rotate(5deg); } }
 @keyframes curatorPolaroidCafe { 0%, 24% { opacity: 0; transform: translateY(-42px) rotate(-9deg) scale(.82); } 38%, 89% { opacity: 1; transform: rotate(-3deg); } 94% { transform: rotate(-3deg) scale(1.025); } 100% { opacity: 0; transform: translateY(18px) rotate(-3deg); } }

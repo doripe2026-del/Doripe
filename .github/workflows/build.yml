@@ -26,11 +26,17 @@ jobs:
       - name: Test landing motion
         run: npm run test:landing-motion
 
+      - name: Test notify interview surface
+        run: npm run test:notify-surface
+
       - name: Install cross-device browsers
         run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Test booth demo across devices
         run: npm run test:booth-devices
+
+      - name: Test notify interview across devices
+        run: npm run test:notify-devices
 
       - name: Check landing motion contracts
         run: npm run check:landing-motion

@@ -7,6 +7,12 @@
     { "source": "/admin/:path*", "destination": "https://doripe-outing-pretotype.vercel.app/admin/:path*", "permanent": false }
   ],
   "rewrites": [
+    { "source": "/api/interview/start", "destination": "https://doripe-outing-pretotype.vercel.app/api/interview/start" },
+    { "source": "/api/interview/consent", "destination": "https://doripe-outing-pretotype.vercel.app/api/interview/consent" },
+    { "source": "/api/interview/profile", "destination": "https://doripe-outing-pretotype.vercel.app/api/interview/profile" },
+    { "source": "/api/interview/answer", "destination": "https://doripe-outing-pretotype.vercel.app/api/interview/answer" },
+    { "source": "/api/interview/complete", "destination": "https://doripe-outing-pretotype.vercel.app/api/interview/complete" },
+    { "source": "/api/interview/events", "destination": "https://doripe-outing-pretotype.vercel.app/api/interview/events" },
     { "source": "/company", "destination": "/home/company.html" },
     { "source": "/notify", "destination": "/home/notify" },
     { "source": "/privacy", "destination": "/home/privacy.html" },
