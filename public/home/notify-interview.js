@@ -71,6 +71,17 @@ function setLoading(button, loading) {
 }
 
 function createBubble(type, text, examples = []) {
+  const row = document.createElement('div');
+  row.className = `message-row message-row--${type}`;
+
+  if (type === 'doripe') {
+    const avatar = document.createElement('img');
+    avatar.className = 'message-avatar';
+    avatar.src = '/favicon.svg';
+    avatar.alt = '';
+    row.append(avatar);
+  }
+
   const bubble = document.createElement('article');
   bubble.className = `message message--${type}`;
 
@@ -84,7 +95,45 @@ function createBubble(type, text, examples = []) {
     exampleText.textContent = `답변 예시 · ${examples.join(' / ')}`;
     bubble.append(exampleText);
   }
-  return bubble;
+  row.append(bubble);
+  return row;
+}
+
+function createTypingBubble(isTransition = false) {
+  const row = document.createElement('div');
+  row.className = 'message-row message-row--doripe';
+  if (isTransition) row.dataset.transitionTyping = '';
+
+  const avatar = document.createElement('img');
+  avatar.className = 'message-avatar';
+  avatar.src = '/favicon.svg';
+  avatar.alt = '';
+
+  const bubble = document.createElement('article');
+  bubble.className = 'message message--doripe message--typing';
+  bubble.innerHTML = '<div class="typing-indicator" aria-hidden="true"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div><span class="sr-only">Doripe가 답변 중</span>';
+  row.append(avatar, bubble);
+  return row;
+}
+
+function showTransitionReply(screenKind, userText) {
+  const thread = document.querySelector(`[data-screen="${screenKind}"] .chat-thread`);
+  if (!thread) return [];
+  const elements = [];
+  if (userText) {
+    const userBubble = createBubble('user', userText);
+    thread.append(userBubble);
+    elements.push(userBubble);
+  }
+  const typingBubble = createTypingBubble(true);
+  thread.append(typingBubble);
+  elements.push(typingBubble);
+  requestAnimationFrame(() => { thread.scrollTop = thread.scrollHeight; });
+  return elements;
+}
+
+function removeTransitionReply(elements) {
+  for (const element of elements) element.remove();
 }
 
 function readDraft(questionKey) {
@@ -216,6 +265,7 @@ consentSubmit.addEventListener('click', async () => {
   consentSubmit.disabled = true;
   setLoading(consentSubmit, true);
   consentStatus.textContent = '';
+  const transitionReply = showTransitionReply('consent', '동의하고 시작할게');
   try {
     const nextProgress = await acceptInterviewConsent({ sessionId: interviewSessionId, consent: true });
     recordInterviewEvent('consent_accept', 'consent', 'consent_accept');
@@ -223,6 +273,7 @@ consentSubmit.addEventListener('click', async () => {
   } catch (error) {
     consentStatus.textContent = error.message;
   } finally {
+    removeTransitionReply(transitionReply);
     setLoading(consentSubmit, false);
     consentSubmit.disabled = !consentCheckbox.checked;
   }
@@ -236,6 +287,7 @@ async function saveProfile(key, value, selectedButton) {
   selectedButton.classList.add('is-saving');
   setLoading(selectedButton, true);
   profileStatus.textContent = '';
+  const transitionReply = showTransitionReply('profile', selectedButton.textContent);
   try {
     const nextProgress = await saveProfileAnswer({ sessionId: interviewSessionId, key, value });
     recordInterviewEvent('profile_select', key, 'profile_option');
@@ -244,6 +296,7 @@ async function saveProfile(key, value, selectedButton) {
     profileStatus.textContent = error.message;
     for (const button of buttons) button.disabled = false;
   } finally {
+    removeTransitionReply(transitionReply);
     setLoading(selectedButton, false);
     selectedButton.classList.remove('is-saving');
     profileBusy = false;
@@ -295,6 +348,7 @@ answerForm.addEventListener('submit', async (event) => {
   setLoading(answerSend, true);
   answerStatus.textContent = '';
   answerStatus.setAttribute('role', 'status');
+  const transitionReply = showTransitionReply('question', answer);
   try {
     const nextProgress = await saveInterviewAnswer(pendingAnswer);
     recordInterviewEvent('answer_submit', pendingAnswer.questionKey, 'answer_send');
@@ -306,6 +360,7 @@ answerForm.addEventListener('submit', async (event) => {
     answerStatus.textContent = `${error.message} 입력한 답변은 그대로 두었어요. 다시 보내주세요.`;
     answerStatus.setAttribute('role', 'alert');
   } finally {
+    removeTransitionReply(transitionReply);
     answerInput.disabled = false;
     answerSend.disabled = false;
     setLoading(answerSend, false);
@@ -363,6 +418,7 @@ contactForm.addEventListener('submit', async (event) => {
   setLoading(contactSubmit, true);
   contactStatus.textContent = '';
   contactStatus.setAttribute('role', 'status');
+  const transitionReply = showTransitionReply('contact', '출시 알림 신청할게');
   try {
     const nextProgress = await completeInterview(pendingCompletion);
     recordInterviewEvent('contact_submit', 'contact', 'contact_submit');
@@ -372,6 +428,7 @@ contactForm.addEventListener('submit', async (event) => {
     contactStatus.textContent = `${error.message} 입력한 내용은 그대로 두었어요. 다시 시도해주세요.`;
     contactStatus.setAttribute('role', 'alert');
   } finally {
+    removeTransitionReply(transitionReply);
     setLoading(contactSubmit, false);
     updateContactSubmit();
   }

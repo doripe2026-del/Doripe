@@ -15,27 +15,50 @@
 </head>
 <body data-notify-experience="interview">
   <div class="interview-shell">
-    <header class="interview-header">
-      <a class="brand-lockup" href="/" aria-label="Doripe 홈">
-        <img src="/favicon.svg" alt="" />
-        <span>Doripe<span class="brand-dot">.</span></span>
-      </a>
-      <div class="question-progress" data-question-progress hidden aria-label="질문 진행률">
-        <span id="question-progress-text">1 / 13</span>
-      </div>
-      <a class="close-button" href="/" aria-label="닫기">×</a>
-    </header>
-
     <main class="interview-panel">
+      <header class="conversation-header">
+        <div class="conversation-person">
+          <img src="/favicon.svg" alt="" />
+          <span>
+            <strong>Doripe<span class="brand-dot">.</span></strong>
+            <small class="conversation-status"><i aria-hidden="true"></i>온라인</small>
+          </span>
+        </div>
+        <div class="question-progress" data-question-progress hidden aria-label="질문 진행률">
+          <span id="question-progress-text">1 / 13</span>
+        </div>
+        <a class="close-button" href="/" aria-label="닫기">×</a>
+      </header>
+
       <p class="global-status" id="global-status" role="alert" hidden></p>
+
+      <section class="screen loading-screen" data-screen="loading" data-loading-screen aria-label="대화를 불러오는 중">
+        <div class="chat-thread chat-thread--static">
+          <div class="message-row message-row--doripe">
+            <img class="message-avatar" src="/favicon.svg" alt="" />
+            <article class="message message--doripe message--typing">
+              <div class="typing-indicator" aria-hidden="true">
+                <span class="typing-dot"></span>
+                <span class="typing-dot"></span>
+                <span class="typing-dot"></span>
+              </div>
+              <span class="sr-only">대화를 불러오는 중</span>
+            </article>
+          </div>
+        </div>
+      </section>
 
       <section class="screen screen--static" data-screen="consent" data-consent-screen hidden>
         <div class="chat-thread chat-thread--static">
-          <article class="message message--doripe message--intro">
-            <p class="message-kicker">Doripe</p>
-            <h1>당신의 외출 경험을<br />솔직하게 들려주세요.</h1>
-          </article>
-          <div class="chat-action-card">
+          <div class="message-row message-row--doripe">
+            <img class="message-avatar" src="/favicon.svg" alt="" />
+            <article class="message message--doripe message--intro">
+              <p>안녕! Doripe야 👋</p>
+              <h1>당신의 외출 경험을<br />솔직하게 들려줘.</h1>
+              <p class="message-support">정해진 질문을 하나씩 보낼게. 편하게 답해주면 돼.</p>
+            </article>
+          </div>
+          <div class="reply-panel">
             <details class="consent-detail">
               <summary>수집·이용 상세 내용</summary>
               <dl>
@@ -58,12 +81,14 @@
 
       <section class="screen screen--static" data-screen="profile" hidden>
         <div class="chat-thread chat-thread--static">
-          <article class="message message--doripe">
-            <p class="message-kicker">Doripe</p>
-            <h1 id="profile-prompt">기본정보를 알려주세요.</h1>
-          </article>
-          <div class="chat-action-card chat-action-card--options">
-            <p class="action-hint">현재 나에게 해당하는 항목 하나를 골라주세요.</p>
+          <div class="message-row message-row--doripe">
+            <img class="message-avatar" src="/favicon.svg" alt="" />
+            <article class="message message--doripe">
+              <p id="profile-prompt">기본정보를 알려줘.</p>
+            </article>
+          </div>
+          <div class="reply-panel reply-panel--options">
+            <p class="action-hint">해당하는 답변을 눌러줘.</p>
             <div class="profile-options" data-profile-options></div>
             <p class="screen-status" id="profile-status" aria-live="polite"></p>
           </div>
@@ -82,12 +107,14 @@
 
       <section class="screen screen--static" data-screen="contact" data-contact-screen hidden>
         <div class="chat-thread chat-thread--static">
-          <article class="message message--doripe">
-            <p class="message-kicker">Doripe</p>
-            <h1>마지막으로 출시 소식을<br />받을 번호를 알려주세요.</h1>
-            <p class="message-support">Doripe가 실제로 출시되면 평생 무료 이용권과 함께 알려드릴게요.</p>
-          </article>
-          <form class="chat-action-card contact-form" id="contact-form" novalidate>
+          <div class="message-row message-row--doripe">
+            <img class="message-avatar" src="/favicon.svg" alt="" />
+            <article class="message message--doripe">
+              <p>마지막으로 출시 소식을 받을 번호를 알려줘.</p>
+              <p class="message-support">Doripe가 실제로 출시되면 평생 무료 이용권과 함께 알려줄게.</p>
+            </article>
+          </div>
+          <form class="reply-panel contact-form" id="contact-form" novalidate>
             <label class="field-label" for="phone-input">휴대폰 번호</label>
             <input class="phone-input" id="phone-input" name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-1234-5678" />
             <div class="contact-consents">
@@ -115,12 +142,14 @@
 
       <section class="screen screen--static" data-screen="complete" data-complete-screen hidden>
         <div class="chat-thread chat-thread--static chat-thread--complete">
-          <article class="message message--doripe message--complete">
-            <span class="complete-mark" aria-hidden="true">✓</span>
-            <p class="message-kicker">Doripe</p>
-            <h1>소중한 답변,<br />고마워요.</h1>
-            <p class="message-support">Doripe가 실제로 출시되면 평생 무료 이용권과 함께 알려드릴게요.</p>
-          </article>
+          <div class="message-row message-row--doripe message-row--complete">
+            <img class="message-avatar" src="/favicon.svg" alt="" />
+            <article class="message message--doripe message--complete">
+              <span class="complete-mark" aria-hidden="true">✓</span>
+              <p>소중한 답변 고마워 🙂</p>
+              <p class="message-support">Doripe가 실제로 출시되면 평생 무료 이용권과 함께 알려줄게.</p>
+            </article>
+          </div>
           <a class="primary-button primary-button--link" href="/">Doripe 홈으로</a>
         </div>
       </section>
