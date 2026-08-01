@@ -20,6 +20,8 @@
     "typecheck": "tsc --noEmit",
     "sync:home": "node scripts/sync-home-index.mjs",
     "test:landing-motion": "node --test tests/landing-*.test.mjs",
+    "test:notify-surface": "node --test tests/notify-*.test.mjs",
+    "test:notify-devices": "playwright test --config=tests/playwright.notify.config.ts",
     "test:booth-devices": "playwright test --config=tests/playwright.booth.config.ts",
     "test:landing-motion:geometry": "node tests/landing-route-geometry.browser.mjs",
     "check:landing-motion": "node scripts/check-landing-motion.mjs"

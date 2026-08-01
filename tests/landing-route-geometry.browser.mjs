@@ -263,6 +263,68 @@ try {
         `${name} ${scene.id} repeating animations must resume in phase: ${JSON.stringify(scene)}`,
       );
     }
+    const curatorMotion = await evaluate(client, `(async () => {
+      const scene = document.getElementById('motionSceneVerification');
+      scene.dataset.motionState = 'playing';
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const profile = scene.querySelector('.curator-profile');
+      const glass = scene.querySelector('.curator-glass');
+      const copy = scene.querySelector('.curator-glass strong span');
+      const animationFor = (element) => element.getAnimations().find((animation) => (
+        animation.effect?.target === element
+      ));
+      const profileAnimation = animationFor(profile);
+      const glassAnimation = animationFor(glass);
+      const copyAnimation = animationFor(copy);
+      for (const animation of [profileAnimation, glassAnimation, copyAnimation].filter(Boolean)) animation.pause();
+
+      const profileSamples = [];
+      for (const time of [0, 3300, 6500]) {
+        if (profileAnimation) profileAnimation.currentTime = time;
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        const rect = profile.getBoundingClientRect();
+        profileSamples.push({ top: rect.top, left: rect.left, opacity: Number(getComputedStyle(profile).opacity) });
+      }
+
+      if (glassAnimation) glassAnimation.currentTime = 1518;
+      if (copyAnimation) copyAnimation.currentTime = 1518;
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const circleRect = glass.getBoundingClientRect();
+      const circleRadius = parseFloat(getComputedStyle(glass).borderTopLeftRadius);
+
+      if (glassAnimation) glassAnimation.currentTime = 1900;
+      if (copyAnimation) copyAnimation.currentTime = 1900;
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const copyOpacityBeforeExpansion = Number(getComputedStyle(copy).opacity);
+
+      if (glassAnimation) glassAnimation.currentTime = 2310;
+      if (copyAnimation) copyAnimation.currentTime = 2310;
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const pillRect = glass.getBoundingClientRect();
+      const pillRadius = parseFloat(getComputedStyle(glass).borderTopLeftRadius);
+      const copyOpacityAfterExpansion = Number(getComputedStyle(copy).opacity);
+
+      return {
+        profileSamples,
+        circleRatio: circleRect.width / circleRect.height,
+        circleIsRound: circleRadius >= circleRect.height / 2 - 1,
+        pillRatio: pillRect.width / pillRect.height,
+        pillStaysRound: pillRadius >= pillRect.height / 2 - 1,
+        copyOpacityBeforeExpansion,
+        copyOpacityAfterExpansion,
+      };
+    })()`);
+    const curatorTopSpread = Math.max(...curatorMotion.profileSamples.map((sample) => sample.top))
+      - Math.min(...curatorMotion.profileSamples.map((sample) => sample.top));
+    assert.ok(curatorTopSpread <= 1, `${name} curator portrait must not jump between loops: ${JSON.stringify(curatorMotion)}`);
+    assert.ok(
+      curatorMotion.profileSamples.every((sample) => sample.opacity >= 0.99),
+      `${name} curator portrait must stay fully visible while its badge and places animate: ${JSON.stringify(curatorMotion)}`,
+    );
+    assert.ok(curatorMotion.circleRatio <= 1.15 && curatorMotion.circleIsRound, `${name} curator badge must begin as a circle`);
+    assert.ok(curatorMotion.pillRatio >= 2.2 && curatorMotion.pillStaysRound, `${name} curator badge must finish as a pill`);
+    assert.ok(curatorMotion.copyOpacityBeforeExpansion <= 0.05, `${name} curator name must wait until the badge opens`);
+    assert.ok(curatorMotion.copyOpacityAfterExpansion >= 0.95, `${name} curator name must appear after the badge opens`);
     const curatorLayout = await evaluate(client, `(() => {
       const scene = document.getElementById('motionSceneVerification');
       scene.dataset.motionState = 'final';
