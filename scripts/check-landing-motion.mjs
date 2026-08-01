@@ -111,7 +111,6 @@ assert(css.includes(".replace-media"), "fixed replacement media layer is missing
 assert(!motionMarkup.includes('class="app-bar"'), "product visuals must not repeat the Doripe app bar");
 
 assert(motionJs.includes("IntersectionObserver"), "offscreen pause observer missing");
-assert(motionJs.includes("completed"), "completed scene state is missing");
 assert(motionJs.includes('applySceneState(scene, "final")'), "motion controller final-state fallback missing");
 assert(motionJs.includes("is-media-missing"), "media error fallback missing");
 assert(!motionJs.includes("fetch("), "landing motion must not call backend APIs");

@@ -8,9 +8,9 @@
 }
 
 .landing-motion img { display: block; }
-.landing-motion [data-motion-layer] { animation-play-state: paused; pointer-events: none; }
-.landing-motion[data-motion-state="playing"] [data-motion-layer] { animation-play-state: running; }
-.landing-motion[data-motion-state="paused"] [data-motion-layer] { animation-play-state: paused; }
+.landing-motion [data-motion-layer] { animation-play-state: paused !important; pointer-events: none; }
+.landing-motion[data-motion-state="playing"] [data-motion-layer] { animation-play-state: running !important; }
+.landing-motion[data-motion-state="paused"] [data-motion-layer] { animation-play-state: paused !important; }
 .landing-motion[data-motion-state="final"] [data-motion-layer] { animation: none !important; opacity: 1; }
 .landing-motion[data-motion-state="final"] .outing-app,
 .landing-motion[data-motion-state="final"] .compact-course li,
@@ -37,12 +37,6 @@
   overflow: hidden;
   background: #fffcf0;
   color: var(--ink);
-  animation: stageIn .7s cubic-bezier(.2, .8, .2, 1) 1 both;
-}
-
-@keyframes stageIn {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: none; }
 }
 
 /* Hero motion stage */
