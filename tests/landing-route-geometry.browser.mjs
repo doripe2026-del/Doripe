@@ -205,19 +205,23 @@ try {
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       return sceneIds.map((id) => {
         const scene = document.getElementById(id);
-        const loops = scene.getAnimations({ subtree: true })
+        const animations = scene.getAnimations({ subtree: true })
           .map((animation) => ({
             name: animation.animationName,
             duration: Number(animation.effect.getTiming().duration),
             delay: Number(animation.effect.getTiming().delay),
             iterations: animation.effect.getTiming().iterations,
-          }))
-          .filter((animation) => animation.iterations === Infinity);
-        return { id, loops };
+          }));
+        return {
+          id,
+          loops: animations.filter((animation) => animation.iterations === Infinity),
+          finite: animations.filter((animation) => animation.iterations !== Infinity),
+        };
       });
     })()`);
     for (const scene of loopTimingAudit) {
       assert.ok(scene.loops.length > 0, `${name} ${scene.id} must contain a repeating animation`);
+      assert.deepEqual(scene.finite, [], `${name} ${scene.id} must not contain one-shot animations`);
       assert.equal(
         new Set(scene.loops.map((animation) => animation.duration)).size,
         1,
@@ -226,6 +230,34 @@ try {
       assert.ok(
         scene.loops.every((animation) => animation.delay === 0),
         `${name} ${scene.id} repeating animations must restart together without delays: ${JSON.stringify(scene.loops)}`,
+      );
+    }
+    const pausedTimingAudit = await evaluate(client, `(async () => {
+      const sceneIds = ${JSON.stringify(SCENES)};
+      sceneIds.forEach((id) => { document.getElementById(id).dataset.motionState = 'paused'; });
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const before = new Map(sceneIds.map((id) => [
+        id,
+        document.getElementById(id).getAnimations({ subtree: true })
+          .filter((animation) => animation.effect.getTiming().iterations === Infinity)
+          .map((animation) => Number(animation.currentTime)),
+      ]));
+      await new Promise((resolve) => setTimeout(resolve, 160));
+      return sceneIds.map((id) => {
+        const current = document.getElementById(id).getAnimations({ subtree: true })
+          .filter((animation) => animation.effect.getTiming().iterations === Infinity)
+          .map((animation) => Number(animation.currentTime));
+        const previous = before.get(id);
+        return {
+          id,
+          deltas: current.map((time, index) => Math.abs(time - previous[index])),
+        };
+      });
+    })()`);
+    for (const scene of pausedTimingAudit) {
+      assert.ok(
+        scene.deltas.every((delta) => delta <= 2),
+        `${name} ${scene.id} must pause every repeating animation offscreen: ${JSON.stringify(scene)}`,
       );
     }
     const resumeTimingAudit = await evaluate(client, `(async () => {
@@ -477,7 +509,7 @@ try {
       replacementLayout.responseBottomGap >= 4,
       `${name} replacement response must not collide with the chat input: ${JSON.stringify(replacementLayout)}`,
     );
-    const heroFinalState = await evaluate(client, `(() => {
+    const heroLoopState = await evaluate(client, `(() => {
       const hero = document.getElementById('landingMotionHero');
       const terminal = hero.querySelector('[data-motion-terminal]');
       hero.dataset.motionState = 'playing';
@@ -485,12 +517,9 @@ try {
         animationName: terminal.dataset.motionTerminal,
         bubbles: true,
       }));
-      return {
-        state: hero.dataset.motionState,
-        readyOpacity: Number(getComputedStyle(hero.querySelector('.hero-ready')).opacity),
-      };
+      return hero.dataset.motionState;
     })()`);
-    assert.deepEqual(heroFinalState, { state: "final", readyOpacity: 1 });
+    assert.equal(heroLoopState, "playing", `${name} terminal animation events must not stop the hero loop`);
     const discoveryStartAlignment = await evaluate(client, `(async () => {
       const scene = document.getElementById('motionSceneDiscovery');
       scene.dataset.motionState = 'playing';

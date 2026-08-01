@@ -53,21 +53,15 @@ test("visible scenes play and offscreen scenes pause", () => {
   assert.equal(resolveSceneState({ visible: false, reducedMotion: false, completed: false }), "paused");
 });
 
-test("a completed visible scene remains in its final state", () => {
-  assert.equal(resolveSceneState({ visible: true, reducedMotion: false, completed: true }), "final");
+test("a visible scene keeps playing even after a terminal animation event", () => {
+  assert.equal(resolveSceneState({ visible: true, reducedMotion: false, completed: true }), "playing");
 });
 
-test("only the designated terminal animation completes a visible scene", () => {
+test("terminal animation events never stop a visible scene", () => {
   const animationListeners = new Set();
-  const terminal = { dataset: { motionTerminal: "replaceOnePlace" } };
-  const earlierChild = {};
   let observer;
   const scene = {
     dataset: {},
-    querySelector(selector) {
-      assert.equal(selector, "[data-motion-terminal]");
-      return terminal;
-    },
     addEventListener(type, listener) {
       if (type === "animationend") animationListeners.add(listener);
     },
@@ -95,11 +89,8 @@ test("only the designated terminal animation completes a visible scene", () => {
 
   const controller = initLandingMotion(documentRef, windowRef);
   observer.callback([{ target: scene, isIntersecting: true }]);
-  const handleAnimationEnd = [...animationListeners][0];
-  handleAnimationEnd({ target: earlierChild, animationName: "reasonEnter" });
   assert.equal(scene.dataset.motionState, "playing");
-  handleAnimationEnd({ target: terminal, animationName: "replaceOnePlace" });
-  assert.equal(scene.dataset.motionState, "final");
+  assert.equal(animationListeners.size, 0);
   controller.destroy();
 });
 
