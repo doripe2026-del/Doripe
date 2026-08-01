@@ -49,6 +49,12 @@ test("notify uses its dedicated chat assets and keeps a deployable mirror", () =
   assert.equal(productionNotify, notify);
 });
 
+test("notify requests launch consent without offering lifetime-free access", () => {
+  assert.match(notify, /Doripe 출시 알림 수신에 동의합니다/);
+  assert.match(notify, /출시되면 가장 먼저 알려드릴게요/);
+  assert.doesNotMatch(notify, /평생 무료/);
+});
+
 test("interview requests stay on doripe.kr and proxy to the existing interview service", () => {
   const rewrites = new Map(vercelConfig.rewrites.map((route) => [route.source, route.destination]));
   for (const action of ["start", "consent", "profile", "answer", "complete", "events"]) {
