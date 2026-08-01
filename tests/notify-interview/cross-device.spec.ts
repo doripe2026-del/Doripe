@@ -18,14 +18,18 @@ async function fulfillJson(route: Route, body: unknown, status = 200) {
   await route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
 }
 
-async function mockInterview(page: Page) {
+async function mockInterview(page: Page, gates: { start?: Promise<void>; answer?: Promise<void> } = {}) {
   await page.route("**/api/interview/**", async (route) => {
     const action = new URL(route.request().url()).pathname.split("/").at(-1);
     if (action === "events") return route.fulfill({ status: 204, body: "" });
-    if (action === "start") return fulfillJson(route, progress({ kind: "consent" }));
+    if (action === "start") {
+      await gates.start;
+      return fulfillJson(route, progress({ kind: "consent" }));
+    }
     if (action === "consent") return fulfillJson(route, progress({ kind: "profile", key: "gender" }));
     if (action === "profile") return fulfillJson(route, progress({ kind: "question", key: "q01", index: 0 }));
     if (action === "answer") {
+      await gates.answer;
       const request = route.request().postDataJSON();
       if (request.questionKey === "q01") {
         return fulfillJson(route, progress(
@@ -44,6 +48,12 @@ async function mockInterview(page: Page) {
     if (action === "complete") return fulfillJson(route, progress({ kind: "complete" }));
     return fulfillJson(route, { error: { message: "unexpected action" } }, 404);
   });
+}
+
+function deferred() {
+  let release = () => {};
+  const promise = new Promise<void>((resolve) => { release = resolve; });
+  return { promise, release };
 }
 
 async function expectNoViewportOverflow(page: Page) {
@@ -73,7 +83,10 @@ test("the deep interview completes inside one responsive Doripe chat", async ({ 
 
   const consentScreen = page.locator('[data-screen="consent"]');
   await expect(consentScreen).toBeVisible();
-  await expect(consentScreen.locator('.message--doripe')).toContainText("당신의 외출 경험");
+  await expect(page.locator(".conversation-header")).toBeVisible();
+  await expect(page.locator(".conversation-status")).toContainText("온라인");
+  await expect(consentScreen.locator('.message-row--doripe')).toContainText("당신의 외출 경험");
+  await expect(consentScreen.locator(".chat-action-card")).toHaveCount(0);
   await expectNoViewportOverflow(page);
 
   await page.locator("#interview-consent").check();
@@ -111,4 +124,38 @@ test("the deep interview completes inside one responsive Doripe chat", async ({ 
   await expect(page.locator(".message--complete")).toContainText("소중한 답변");
   await expectNoViewportOverflow(page);
   expect(pageErrors).toEqual([]);
+});
+
+test("a Doripe typing bubble is visible while the interview is loading", async ({ page }) => {
+  const start = deferred();
+  await mockInterview(page, { start: start.promise });
+
+  await page.goto("/notify", { waitUntil: "domcontentloaded" });
+  const initialLoader = page.locator("[data-loading-screen]");
+  await expect(initialLoader).toBeVisible();
+  await expect(initialLoader.locator(".typing-dot")).toHaveCount(3);
+  await expect(initialLoader.locator(".typing-indicator")).toHaveCSS("animation-name", /typing/);
+
+  start.release();
+  await expect(page.locator('[data-screen="consent"]')).toBeVisible();
+  await expect(initialLoader).toBeHidden();
+});
+
+test("the current conversation stays visible with typing dots while an answer is saved", async ({ page }) => {
+  const answer = deferred();
+  await mockInterview(page, { answer: answer.promise });
+  await page.goto("/notify", { waitUntil: "networkidle" });
+  await page.locator("#interview-consent").check();
+  await page.locator("#consent-submit").click();
+  await page.locator(".profile-option").first().click();
+
+  await page.locator("#answer-input").fill("주 2회 정도");
+  await page.locator("#answer-input").press("Enter");
+  await expect(page.locator('[data-chat-thread] .message--user')).toHaveText("주 2회 정도");
+  await expect(page.locator('[data-chat-thread] [data-transition-typing]')).toBeVisible();
+  await expect(page.locator('[data-chat-thread] [data-transition-typing] .typing-dot')).toHaveCount(3);
+
+  answer.release();
+  await expect(page.locator("#question-progress-text")).toHaveText("2 / 13");
+  await expect(page.locator('[data-chat-thread] [data-transition-typing]')).toHaveCount(0);
 });
