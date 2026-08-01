@@ -16,20 +16,28 @@ const questionProgressText = document.querySelector('#question-progress-text');
 const consentCheckbox = document.querySelector('#interview-consent');
 const consentSubmit = document.querySelector('#consent-submit');
 const consentStatus = document.querySelector('#consent-status');
+const profileThread = document.querySelector('[data-profile-thread]');
+const profileQuestionRow = profileThread.querySelector('.message-row--doripe');
 const profilePrompt = document.querySelector('#profile-prompt');
 const profileOptions = document.querySelector('[data-profile-options]');
+const profileReplyPanel = profileOptions.closest('.reply-panel');
 const profileStatus = document.querySelector('#profile-status');
 const chatThread = document.querySelector('[data-chat-thread]');
 const answerForm = document.querySelector('#answer-form');
 const answerInput = document.querySelector('#answer-input');
 const answerSend = document.querySelector('#answer-send');
 const answerStatus = document.querySelector('#answer-status');
+const contactThread = document.querySelector('[data-contact-thread]');
+const contactQuestionRow = contactThread.querySelector('.message-row--doripe');
 const contactForm = document.querySelector('#contact-form');
 const phoneInput = document.querySelector('#phone-input');
 const launchConsent = document.querySelector('#launch-consent');
 const followupConsent = document.querySelector('#followup-consent');
 const contactSubmit = document.querySelector('#contact-submit');
 const contactStatus = document.querySelector('#contact-status');
+const completeThread = document.querySelector('[data-complete-thread]');
+const completeMessageRow = completeThread.querySelector('.message-row--complete');
+const completeHomeLink = completeThread.querySelector('.primary-button--link');
 
 let progress = null;
 let currentQuestionKey = null;
@@ -111,7 +119,7 @@ function createTypingBubble(isTransition = false) {
 
   const bubble = document.createElement('article');
   bubble.className = 'message message--doripe message--typing';
-  bubble.innerHTML = '<div class="typing-indicator" aria-hidden="true"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div><span class="sr-only">Doripe가 답변 중</span>';
+  bubble.innerHTML = '<div class="typing-indicator" aria-hidden="true"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div><span class="sr-only">Doripe가 답변을 작성하고 있습니다.</span>';
   row.append(avatar, bubble);
   return row;
 }
@@ -149,6 +157,49 @@ function findQuestion(key) {
   return progress?.questions?.find((question) => question.key === key);
 }
 
+function asHistory(row) {
+  row.classList.add('message-row--history');
+  return row;
+}
+
+function profileAnswerLabel(step, value) {
+  return step.options?.find((option) => option[0] === value)?.[1] || value;
+}
+
+function appendConversationHistory(thread) {
+  thread.replaceChildren();
+  thread.append(asHistory(createBubble(
+    'doripe',
+    '안녕하세요! Doripe입니다 👋\n당신의 외출 경험을 솔직하게 들려주세요.\n편하게 답해 주시면 됩니다 🙂'
+  )));
+
+  if (progress?.session?.consentedAt) {
+    thread.append(asHistory(createBubble('user', '개인정보 수집·이용에 동의했습니다 🙂')));
+  }
+
+  for (const step of progress?.profileSteps || []) {
+    const value = progress?.profile?.[step.key];
+    if (!value) continue;
+    thread.append(asHistory(createBubble('doripe', step.prompt)));
+    thread.append(asHistory(createBubble('user', profileAnswerLabel(step, value))));
+  }
+
+  for (const savedAnswer of progress?.answers || []) {
+    const savedQuestion = findQuestion(savedAnswer.questionKey);
+    if (!savedQuestion) continue;
+    thread.append(asHistory(createBubble('doripe', savedQuestion.prompt, savedQuestion.examples)));
+    thread.append(asHistory(createBubble('user', savedAnswer.answer)));
+  }
+}
+
+function scrollConversationToEnd(thread) {
+  requestAnimationFrame(() => {
+    thread.style.scrollBehavior = 'auto';
+    thread.scrollTop = thread.scrollHeight;
+    requestAnimationFrame(() => { thread.style.scrollBehavior = ''; });
+  });
+}
+
 function renderConsent() {
   showScreen('consent');
   recordViewEvent('consent_view', 'consent', 'consent_screen');
@@ -165,7 +216,9 @@ function renderProfile(nextStep) {
 
   showScreen('profile');
   recordViewEvent('profile_view', 'profile', 'profile_screen');
+  appendConversationHistory(profileThread);
   profilePrompt.textContent = step.prompt;
+  profileThread.append(profileQuestionRow, profileReplyPanel);
   profileStatus.textContent = '';
   profileOptions.replaceChildren();
 
@@ -177,6 +230,7 @@ function renderProfile(nextStep) {
     button.addEventListener('click', () => saveProfile(step.key, option[0], button));
     profileOptions.append(button);
   }
+  scrollConversationToEnd(profileThread);
 }
 
 function renderQuestion(nextStep) {
@@ -189,14 +243,7 @@ function renderQuestion(nextStep) {
   showScreen('question');
   recordViewEvent('question_view', question.key, 'question');
   questionProgressText.textContent = `${nextStep.index + 1} / 13`;
-  chatThread.replaceChildren();
-
-  for (const savedAnswer of progress.answers || []) {
-    const savedQuestion = findQuestion(savedAnswer.questionKey);
-    if (!savedQuestion) continue;
-    chatThread.append(createBubble('doripe', savedQuestion.prompt, savedQuestion.examples));
-    chatThread.append(createBubble('user', savedAnswer.answer));
-  }
+  appendConversationHistory(chatThread);
   chatThread.append(createBubble('doripe', question.prompt, question.examples));
 
   if (currentQuestionKey !== question.key) {
@@ -211,16 +258,17 @@ function renderQuestion(nextStep) {
   answerSend.disabled = false;
   setLoading(answerSend, false);
 
-  requestAnimationFrame(() => {
-    chatThread.scrollTop = chatThread.scrollHeight;
-  });
+  scrollConversationToEnd(chatThread);
 }
 
 function renderContact() {
   showScreen('contact');
   recordViewEvent('contact_view', 'contact', 'contact_screen');
+  appendConversationHistory(contactThread);
+  contactThread.append(contactQuestionRow, contactForm);
   contactStatus.textContent = '';
   updateContactSubmit();
+  scrollConversationToEnd(contactThread);
 }
 
 function renderComplete() {
@@ -229,6 +277,13 @@ function renderComplete() {
   pendingAnswer = null;
   pendingCompletion = null;
   showScreen('complete');
+  appendConversationHistory(completeThread);
+  completeThread.append(
+    createBubble('user', '출시 알림을 신청했습니다 🎁'),
+    completeMessageRow,
+    completeHomeLink
+  );
+  scrollConversationToEnd(completeThread);
 }
 
 function render(nextProgress) {
@@ -265,7 +320,7 @@ consentSubmit.addEventListener('click', async () => {
   consentSubmit.disabled = true;
   setLoading(consentSubmit, true);
   consentStatus.textContent = '';
-  const transitionReply = showTransitionReply('consent', '동의하고 시작할게');
+  const transitionReply = showTransitionReply('consent', '동의하고 시작하겠습니다 🙂');
   try {
     const nextProgress = await acceptInterviewConsent({ sessionId: interviewSessionId, consent: true });
     recordInterviewEvent('consent_accept', 'consent', 'consent_accept');
@@ -418,7 +473,7 @@ contactForm.addEventListener('submit', async (event) => {
   setLoading(contactSubmit, true);
   contactStatus.textContent = '';
   contactStatus.setAttribute('role', 'status');
-  const transitionReply = showTransitionReply('contact', '출시 알림 신청할게');
+  const transitionReply = showTransitionReply('contact', '출시 알림을 신청하겠습니다 🎁');
   try {
     const nextProgress = await completeInterview(pendingCompletion);
     recordInterviewEvent('contact_submit', 'contact', 'contact_submit');
