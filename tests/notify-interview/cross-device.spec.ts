@@ -73,6 +73,43 @@ async function mockInterview(page: Page, gates: { start?: Promise<void>; answer?
   });
 }
 
+async function mockRegionProfileStep(page: Page) {
+  const regionProfileSteps = [
+    { key: "gender", prompt: "성별을 알려주세요.", options: [["man", "남성"], ["woman", "여성"]] },
+    { key: "age", prompt: "연령대를 알려주세요.", options: [["20-24", "20~24세"]] },
+    { key: "relationship", prompt: "현재 연애 상태를 알려주세요.", options: [["solo", "솔로"]] },
+    {
+      key: "region",
+      prompt: "주로 활동하는 지역을 알려주세요.",
+      options: [
+        ["seoul", "서울"],
+        ["gyeonggi-incheon", "경기·인천"],
+        ["gangwon", "강원"],
+        ["chungcheong", "충청·대전·세종"],
+        ["jeolla", "전라·광주"],
+        ["gyeongsang", "경상·부산·대구·울산"],
+        ["jeju", "제주"],
+      ],
+    },
+  ];
+
+  await page.route("**/api/interview/**", async (route) => {
+    const action = new URL(route.request().url()).pathname.split("/").at(-1);
+    if (action === "events") return route.fulfill({ status: 204, body: "" });
+    if (action === "start") {
+      return fulfillJson(route, {
+        ...progress({ kind: "profile", key: "region" }, [], {
+          gender: "man",
+          age: "20-24",
+          relationship: "solo",
+        }),
+        profileSteps: regionProfileSteps,
+      });
+    }
+    return fulfillJson(route, { error: { message: "unexpected action" } }, 404);
+  });
+}
+
 function deferred() {
   let release = () => {};
   const promise = new Promise<void>((resolve) => { release = resolve; });
@@ -188,6 +225,39 @@ test("the deep interview completes inside one responsive Doripe chat", async ({ 
   await expect(page.locator(".message--complete")).toContainText("소중한 답변 고마워요 🙂");
   await expectNoViewportOverflow(page);
   expect(pageErrors).toEqual([]);
+});
+
+test("the accumulated region step stays entirely inside a short desktop viewport", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chrome", "This regression covers a short desktop browser window.");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await mockRegionProfileStep(page);
+  await page.goto("/notify", { waitUntil: "networkidle" });
+  await expect(page.locator('[data-screen="profile"]')).toBeVisible();
+
+  const layout = await page.evaluate(() => {
+    const shell = document.querySelector(".interview-shell")!.getBoundingClientRect();
+    const panel = document.querySelector(".interview-panel")!.getBoundingClientRect();
+    const thread = document.querySelector<HTMLElement>("[data-profile-thread]")!;
+    const options = document.querySelector("[data-profile-options]")!.getBoundingClientRect();
+    return {
+      viewportHeight: window.innerHeight,
+      shellTop: shell.top,
+      shellBottom: shell.bottom,
+      panelTop: panel.top,
+      panelBottom: panel.bottom,
+      threadBottom: thread.getBoundingClientRect().bottom,
+      optionsBottom: options.bottom,
+      scrollTop: thread.scrollTop,
+      maxScrollTop: thread.scrollHeight - thread.clientHeight,
+    };
+  });
+
+  expect(layout.shellTop).toBeGreaterThanOrEqual(0);
+  expect(layout.panelTop).toBeGreaterThanOrEqual(0);
+  expect(layout.shellBottom).toBeLessThanOrEqual(layout.viewportHeight);
+  expect(layout.panelBottom).toBeLessThanOrEqual(layout.viewportHeight);
+  expect(layout.optionsBottom).toBeLessThanOrEqual(layout.threadBottom + 1);
+  expect(layout.maxScrollTop - layout.scrollTop).toBeLessThanOrEqual(2);
 });
 
 test("a Doripe typing bubble is visible while the interview is loading", async ({ page }) => {

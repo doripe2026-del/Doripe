@@ -13,11 +13,12 @@
 }
 
 * { box-sizing: border-box; }
-html, body { min-width: 320px; min-height: 100%; margin: 0; }
+html, body { width: 100%; height: 100%; min-width: 320px; margin: 0; }
 html { background: var(--page-bg); }
 body {
   height: 100vh;
   height: 100svh;
+  min-height: 0;
   display: grid;
   overflow: hidden;
   place-items: center;
@@ -38,9 +39,11 @@ button { color: inherit; }
 [hidden] { display: none !important; }
 
 .interview-shell {
-  width: min(calc(100% - 40px), 920px);
-  height: min(calc(100% - 40px), 820px);
-  margin: 0 auto;
+  width: min(calc(100vw - 40px), 920px);
+  height: min(calc(100vh - 40px), 820px);
+  height: min(calc(100svh - 40px), 820px);
+  min-height: 0;
+  margin: 0;
 }
 .brand-dot { color: var(--accent); }
 
@@ -368,7 +371,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 
 @media (max-height: 660px) and (min-width: 641px) {
-  .interview-shell { height: calc(100% - 20px); }
+  .interview-shell {
+    height: min(calc(100vh - 20px), 820px);
+    height: min(calc(100svh - 20px), 820px);
+  }
   .chat-thread { padding-block: 22px; }
 }
 
