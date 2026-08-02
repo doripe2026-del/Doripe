@@ -20,6 +20,7 @@ export default async function handler(_request: VercelRequest, response: VercelR
       baseline: HOMEPAGE_VIEW_BASELINE,
     });
   } catch (error) {
-    sendJson(response, 500, { ok: false, error: error instanceof Error ? error.message : "Internal error" });
+    console.error("landing count error", error);
+    sendJson(response, 500, { ok: false, error: "Internal server error" });
   }
 }

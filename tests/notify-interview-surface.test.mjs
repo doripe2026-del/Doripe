@@ -6,6 +6,7 @@ import test from "node:test";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (path) => readFileSync(`${root}/${path}`, "utf8");
 const notify = read("public/home/notify.html");
+const notifyScript = read("public/home/notify-interview.js");
 const productionNotify = read("public/notify/index.html");
 const vercelConfig = JSON.parse(read("vercel.json"));
 
@@ -21,6 +22,7 @@ test("notify is the thirteen-question deep interview in a Doripe chat", () => {
   }
   for (const control of [
     "interview-consent",
+    "age-confirmation-14-plus",
     "consent-submit",
     "answer-form",
     "answer-input",
@@ -34,6 +36,12 @@ test("notify is the thirteen-question deep interview in a Doripe chat", () => {
   }
 
   assert.doesNotMatch(notify, /notifyRounds|notify-taste|장소 취향 궁합/);
+});
+
+test("notify requires a separate fourteen-or-older confirmation", () => {
+  assert.match(notify, /만 14세 이상입니다/);
+  assert.match(notifyScript, /ageConfirmed14Plus: true/);
+  assert.match(notifyScript, /!ageConfirmationCheckbox\.checked/);
 });
 
 test("notify uses its dedicated chat assets and keeps a deployable mirror", () => {
@@ -53,6 +61,13 @@ test("notify requests launch consent without offering lifetime-free access", () 
   assert.match(notify, /Doripe 출시 알림 수신에 동의합니다/);
   assert.match(notify, /출시되면 가장 먼저 알려드릴게요/);
   assert.doesNotMatch(notify, /평생 무료/);
+});
+
+test("notify keeps free-text drafts only in the current browser tab", () => {
+  assert.match(notifyScript, /sessionStorage\.getItem\(DRAFT_KEY\)/);
+  assert.match(notifyScript, /sessionStorage\.setItem\(DRAFT_KEY/);
+  assert.match(notifyScript, /sessionStorage\.removeItem\(DRAFT_KEY\)/);
+  assert.doesNotMatch(notifyScript, /localStorage\.(?:getItem|setItem|removeItem)\(DRAFT_KEY/);
 });
 
 test("interview requests stay on doripe.kr and proxy to the existing interview service", () => {

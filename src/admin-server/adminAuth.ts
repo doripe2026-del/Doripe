@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { NextResponse } from "./response.js";
 
 const COOKIE_NAME = "doripe_admin_session";
-const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_MAX_ATTEMPTS = 6;
 
@@ -33,6 +33,14 @@ function compareDigest(value: string): Buffer {
 function safeEqual(left: string, right: string): boolean {
   if (!left || !right) return false;
   return timingSafeEqual(compareDigest(left), compareDigest(right));
+}
+
+function hasValidSignature(value: string, signature: string): boolean {
+  if (!/^[a-f0-9]{64}$/.test(signature)) return false;
+
+  const expected = Buffer.from(sign(value), "hex");
+  const received = Buffer.from(signature, "hex");
+  return received.length === expected.length && timingSafeEqual(received, expected);
 }
 
 function parseCookies(header: string | null): Record<string, string> {
@@ -90,7 +98,7 @@ export async function isAdminRequest(request: Request): Promise<boolean> {
   if (!value) return false;
 
   const [issuedAt, signature] = value.split(".");
-  if (!issuedAt || !signature || sign(issuedAt) !== signature) return false;
+  if (!issuedAt || !signature || !hasValidSignature(issuedAt, signature)) return false;
 
   const timestamp = Number(issuedAt);
   return Number.isFinite(timestamp) && Date.now() - timestamp < SESSION_TTL_MS;
@@ -155,7 +163,7 @@ export function createAdminSessionResponse() {
   const secure = process.env.NODE_ENV === "production" ? " Secure;" : "";
   response.headers.append(
     "Set-Cookie",
-    `${COOKIE_NAME}=${issuedAt}.${sign(issuedAt)}; Path=/; HttpOnly;${secure} SameSite=Lax; Max-Age=${SESSION_TTL_MS / 1000}`,
+    `${COOKIE_NAME}=${issuedAt}.${sign(issuedAt)}; Path=/; HttpOnly;${secure} SameSite=Strict; Max-Age=${SESSION_TTL_MS / 1000}`,
   );
   return response;
 }
@@ -163,6 +171,6 @@ export function createAdminSessionResponse() {
 export function clearAdminSessionResponse() {
   const response = NextResponse.json({ ok: true });
   const secure = process.env.NODE_ENV === "production" ? " Secure;" : "";
-  response.headers.append("Set-Cookie", `${COOKIE_NAME}=; Path=/; HttpOnly;${secure} SameSite=Lax; Max-Age=0`);
+  response.headers.append("Set-Cookie", `${COOKIE_NAME}=; Path=/; HttpOnly;${secure} SameSite=Strict; Max-Age=0`);
   return response;
 }

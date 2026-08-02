@@ -24,6 +24,7 @@ const defaultCategoryId = "category-uncategorized";
 const defaultCategoryName = "미분류";
 const maxFileBytes = 10 * 1024 * 1024;
 const maxFilesPerSubmission = 30;
+const maxWebhookBodyBytes = 1024 * 1024;
 const allowedMimeTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 function json(data: JsonRecord, status = 200): Response {
@@ -187,7 +188,11 @@ function collectUrls(value: unknown, urls: string[] = []): string[] {
 function looksLikePhotoUrl(url: string): boolean {
   try {
     const parsed = new URL(url);
-    return parsed.hostname === "storage.tally.so" || /\.(jpe?g|png|webp)$/i.test(parsed.pathname);
+    return parsed.protocol === "https:"
+      && parsed.hostname === "storage.tally.so"
+      && !parsed.username
+      && !parsed.password
+      && (!parsed.port || parsed.port === "443");
   } catch {
     return false;
   }
@@ -282,7 +287,14 @@ async function sha256Hex(buffer: ArrayBuffer): Promise<string> {
 }
 
 async function downloadPhoto(url: string, index: number): Promise<DownloadedPhoto> {
-  const response = await fetch(url);
+  if (!looksLikePhotoUrl(url)) {
+    throw new Error(`Photo ${index} is not hosted by Tally`);
+  }
+
+  const response = await fetch(url, { redirect: "manual" });
+  if (response.status >= 300 && response.status < 400) {
+    throw new Error(`Photo ${index} redirected to an untrusted location`);
+  }
   if (!response.ok) {
     throw new Error(`Could not download photo ${index}: ${response.status}`);
   }
@@ -386,12 +398,20 @@ Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response(null, { status: 204 });
   if (request.method !== "POST") return json({ ok: false, message: "Method not allowed" }, 405);
 
+  const contentLength = Number(request.headers.get("content-length") ?? 0);
+  if (Number.isFinite(contentLength) && contentLength > maxWebhookBodyBytes) {
+    return json({ ok: false, message: "Payload too large" }, 413);
+  }
+
   const rawBody = await request.text();
+  if (new TextEncoder().encode(rawBody).byteLength > maxWebhookBodyBytes) {
+    return json({ ok: false, message: "Payload too large" }, 413);
+  }
+
   const headerSecret = Deno.env.get("DORIPE_WEBHOOK_HEADER_SECRET") ?? "";
   if (headerSecret) {
-    const requestUrl = new URL(request.url);
     const incomingSecret =
-      request.headers.get("x-doripe-webhook-secret") ?? request.headers.get("x-tally-secret") ?? requestUrl.searchParams.get("secret") ?? "";
+      request.headers.get("x-doripe-webhook-secret") ?? request.headers.get("x-tally-secret") ?? "";
 
     if (!constantTimeEqual(incomingSecret, headerSecret)) {
       return json({ ok: false, message: "Unauthorized" }, 401);
@@ -406,17 +426,19 @@ Deno.serve(async (request) => {
   }
 
   const signingSecret = Deno.env.get("TALLY_WEBHOOK_SIGNING_SECRET") ?? Deno.env.get("TALLY_WEBHOOK_SECRET") ?? "";
-  if (signingSecret) {
-    const receivedSignature = request.headers.get("tally-signature") ?? request.headers.get("Tally-Signature") ?? "";
-    const expectedRawSignature = await hmacSha256Base64(signingSecret, rawBody);
-    const expectedJsonSignature = await hmacSha256Base64(signingSecret, JSON.stringify(payload));
+  if (!signingSecret) {
+    return json({ ok: false, message: "Missing Tally signing secret" }, 500);
+  }
 
-    if (
-      !receivedSignature ||
-      (!constantTimeEqual(receivedSignature, expectedRawSignature) && !constantTimeEqual(receivedSignature, expectedJsonSignature))
-    ) {
-      return json({ ok: false, message: "Invalid Tally signature" }, 401);
-    }
+  const receivedSignature = request.headers.get("tally-signature") ?? request.headers.get("Tally-Signature") ?? "";
+  const expectedRawSignature = await hmacSha256Base64(signingSecret, rawBody);
+  const expectedJsonSignature = await hmacSha256Base64(signingSecret, JSON.stringify(payload));
+
+  if (
+    !receivedSignature ||
+    (!constantTimeEqual(receivedSignature, expectedRawSignature) && !constantTimeEqual(receivedSignature, expectedJsonSignature))
+  ) {
+    return json({ ok: false, message: "Invalid Tally signature" }, 401);
   }
 
   const fields = flattenFields(payload);
@@ -502,7 +524,9 @@ Deno.serve(async (request) => {
       consent_accepted: consentAccepted,
       consent_accepted_at: sourceSubmittedAt ?? new Date().toISOString(),
       consent_text_snapshot: consentTextSnapshot,
-      raw_payload: payload,
+      // The signed webhook contains every Tally answer, including contact fields.
+      // This ingest only needs normalized submission metadata and photo URLs.
+      raw_payload: {},
       source_submitted_at: sourceSubmittedAt,
     })
     .select("id")
