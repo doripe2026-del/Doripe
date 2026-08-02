@@ -4,6 +4,12 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 type RouteContext = Record<string, unknown>;
 type RouteHandler = (request: Request, context?: any) => Response | Promise<Response>;
 
+const ADMIN_CACHE_CONTROL = "private, no-store, max-age=0";
+
+export function setAdminResponseSecurityHeaders(res: VercelResponse): void {
+  res.setHeader("Cache-Control", ADMIN_CACHE_CONTROL);
+}
+
 function requestUrl(req: VercelRequest): string {
   const host = String(req.headers["x-forwarded-host"] ?? req.headers.host ?? "localhost");
   const proto = String(req.headers["x-forwarded-proto"] ?? "https");
@@ -41,6 +47,7 @@ export async function runRoute(
   handlers: Partial<Record<string, RouteHandler>>,
   context?: RouteContext,
 ) {
+  setAdminResponseSecurityHeaders(res);
   const method = (req.method ?? "GET").toUpperCase();
   const handler = handlers[method];
   if (!handler) {
@@ -51,6 +58,7 @@ export async function runRoute(
   try {
     const response = await handler(webRequest(req), context);
     response.headers.forEach((value, key) => res.setHeader(key, value));
+    setAdminResponseSecurityHeaders(res);
     res.status(response.status);
     const contentType = response.headers.get("content-type") ?? "";
     if (contentType.includes("application/json")) {
@@ -59,7 +67,7 @@ export async function runRoute(
     }
     const buffer = Buffer.from(await response.arrayBuffer());
     res.send(buffer);
-  } catch (error) {
-    res.status(500).json({ message: error instanceof Error ? error.message : "Internal server error" });
+  } catch {
+    res.status(500).json({ message: "Internal server error" });
   }
 }

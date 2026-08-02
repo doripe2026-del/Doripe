@@ -2,6 +2,8 @@ import { startInterview } from './notify-interview-api.js';
 
 const LEGACY_QUEUE_KEY = 'doripe_interview_event_queue_v1';
 const EVENT_KEY_PREFIX = 'doripe_interview_event_v1:';
+const SESSION_KEY = 'doripe_interview_session_id';
+const CONSENT_KEY = 'doripe_interview_consent_v1';
 const MAX_QUEUED_EVENTS = 80;
 const MAX_EVENT_AGE_MS = 24 * 60 * 60 * 1000;
 const RETRY_BASE_MS = 200;
@@ -19,13 +21,22 @@ let lastOccurredAtMs = 0;
 const retryAttempts = new Map();
 const retryAfter = new Map();
 
-export function sessionId() {
-  let value = localStorage.getItem('doripe_interview_session_id');
-  if (!value) {
+export function sessionId({ create = false } = {}) {
+  let value = localStorage.getItem(SESSION_KEY);
+  if (!value && create) {
     value = crypto.randomUUID();
-    localStorage.setItem('doripe_interview_session_id', value);
+    localStorage.setItem(SESSION_KEY, value);
   }
-  return value;
+  return value && UUID.test(value) ? value : null;
+}
+
+export function hasInterviewConsent() {
+  const value = sessionId();
+  return Boolean(value && localStorage.getItem(CONSENT_KEY) === value);
+}
+
+export function markInterviewConsent(value) {
+  if (value && value === sessionId()) localStorage.setItem(CONSENT_KEY, value);
 }
 
 function isApprovedPosition(name, stepKey, elementKey) {
@@ -98,6 +109,7 @@ function migrateLegacyQueue(expectedSessionId) {
 
 function queuedEvents() {
   const expectedSessionId = sessionId();
+  if (!expectedSessionId) return [];
   migrateLegacyQueue(expectedSessionId);
   const valid = [];
   for (const key of storageKeys().filter((value) => value.startsWith(EVENT_KEY_PREFIX))) {
@@ -157,6 +169,7 @@ function retryLater(eventId) {
 }
 
 async function flushQueuedEvents() {
+  if (!hasInterviewConsent()) return null;
   if (flushPromise) return flushPromise;
   flushPromise = (async () => {
     const initialized = await initializeInterviewSession();
@@ -191,9 +204,12 @@ async function flushQueuedEvents() {
   return flushPromise;
 }
 
-export function initializeInterviewSession() {
+export function initializeInterviewSession({ create = false } = {}) {
+  if (!create && !hasInterviewConsent()) return Promise.resolve(null);
   if (!initializationPromise) {
-    initializationPromise = startInterview({ sessionId: sessionId() }).catch(() => null);
+    const currentSessionId = sessionId({ create });
+    if (!currentSessionId) return Promise.resolve(null);
+    initializationPromise = startInterview({ sessionId: currentSessionId }).catch(() => null);
     initializationPromise.then((initialized) => {
       if (initialized) flushQueuedEvents();
     });
@@ -202,9 +218,12 @@ export function initializeInterviewSession() {
 }
 
 export function recordInterviewEvent(name, stepKey, elementKey) {
+  if (!hasInterviewConsent()) return null;
+  const currentSessionId = sessionId();
+  if (!currentSessionId) return null;
   const payload = {
     eventId: crypto.randomUUID(),
-    sessionId: sessionId(),
+    sessionId: currentSessionId,
     name,
     stepKey,
     elementKey,

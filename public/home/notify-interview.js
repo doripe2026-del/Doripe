@@ -4,16 +4,23 @@ import {
   saveInterviewAnswer,
   saveProfileAnswer
 } from './notify-interview-api.js';
-import { initializeInterviewSession, recordInterviewEvent, sessionId } from './notify-interview-analytics.js';
+import {
+  hasInterviewConsent,
+  initializeInterviewSession,
+  markInterviewConsent,
+  recordInterviewEvent,
+  sessionId
+} from './notify-interview-analytics.js';
 
 const DRAFT_KEY = 'doripe_interview_draft';
-const interviewSessionId = sessionId();
+let interviewSessionId = sessionId();
 
 const screens = [...document.querySelectorAll('[data-screen]')];
 const globalStatus = document.querySelector('#global-status');
 const questionProgress = document.querySelector('[data-question-progress]');
 const questionProgressText = document.querySelector('#question-progress-text');
 const consentCheckbox = document.querySelector('#interview-consent');
+const ageConfirmationCheckbox = document.querySelector('#age-confirmation-14-plus');
 const consentSubmit = document.querySelector('#consent-submit');
 const consentStatus = document.querySelector('#consent-status');
 const profileThread = document.querySelector('[data-profile-thread]');
@@ -146,7 +153,7 @@ function removeTransitionReply(elements) {
 
 function readDraft(questionKey) {
   try {
-    const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+    const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null');
     return draft?.questionKey === questionKey && typeof draft.answer === 'string' ? draft.answer : '';
   } catch {
     return '';
@@ -173,7 +180,7 @@ function appendConversationHistory(thread) {
     '안녕하세요! Doripe입니다 👋\n당신의 외출 경험을 솔직하게 들려주세요.\n편하게 답해 주시면 됩니다 🙂'
   )));
 
-  if (progress?.session?.consentedAt) {
+  if (progress?.session?.consentedAt && progress?.session?.ageConfirmed14Plus) {
     thread.append(asHistory(createBubble('user', '개인정보 수집·이용에 동의했습니다 🙂')));
   }
 
@@ -202,9 +209,12 @@ function scrollConversationToEnd(thread) {
 
 function renderConsent() {
   showScreen('consent');
-  recordViewEvent('consent_view', 'consent', 'consent_screen');
   consentStatus.textContent = '';
-  consentSubmit.disabled = !consentCheckbox.checked;
+  updateConsentSubmit();
+}
+
+function updateConsentSubmit() {
+  consentSubmit.disabled = !consentCheckbox.checked || !ageConfirmationCheckbox.checked;
 }
 
 function renderProfile(nextStep) {
@@ -272,7 +282,7 @@ function renderContact() {
 }
 
 function renderComplete() {
-  localStorage.removeItem(DRAFT_KEY);
+  sessionStorage.removeItem(DRAFT_KEY);
   currentQuestionKey = null;
   pendingAnswer = null;
   pendingCompletion = null;
@@ -311,18 +321,27 @@ function render(nextProgress) {
   }
 }
 
-consentCheckbox.addEventListener('change', () => {
-  consentSubmit.disabled = !consentCheckbox.checked;
-});
+consentCheckbox.addEventListener('change', updateConsentSubmit);
+ageConfirmationCheckbox.addEventListener('change', updateConsentSubmit);
 
 consentSubmit.addEventListener('click', async () => {
-  if (!consentCheckbox.checked || consentSubmit.disabled) return;
+  if (!consentCheckbox.checked || !ageConfirmationCheckbox.checked || consentSubmit.disabled) return;
   consentSubmit.disabled = true;
   setLoading(consentSubmit, true);
   consentStatus.textContent = '';
   const transitionReply = showTransitionReply('consent', '동의하고 시작하겠습니다 🙂');
   try {
-    const nextProgress = await acceptInterviewConsent({ sessionId: interviewSessionId, consent: true });
+    const initialized = await initializeInterviewSession({ create: true });
+    if (!initialized) throw new Error('신청 화면을 준비하지 못했어요.');
+    interviewSessionId = sessionId();
+    if (!interviewSessionId) throw new Error('신청 화면을 준비하지 못했어요.');
+    const nextProgress = await acceptInterviewConsent({
+      sessionId: interviewSessionId,
+      consent: true,
+      ageConfirmed14Plus: true
+    });
+    markInterviewConsent(interviewSessionId);
+    recordViewEvent('consent_view', 'consent', 'consent_screen');
     recordInterviewEvent('consent_accept', 'consent', 'consent_accept');
     render(nextProgress);
   } catch (error) {
@@ -330,7 +349,7 @@ consentSubmit.addEventListener('click', async () => {
   } finally {
     removeTransitionReply(transitionReply);
     setLoading(consentSubmit, false);
-    consentSubmit.disabled = !consentCheckbox.checked;
+    updateConsentSubmit();
   }
 });
 
@@ -362,9 +381,9 @@ answerInput.addEventListener('input', () => {
   if (!currentQuestionKey) return;
   const answer = answerInput.value;
   if (answer) {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify({ questionKey: currentQuestionKey, answer }));
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ questionKey: currentQuestionKey, answer }));
   } else {
-    localStorage.removeItem(DRAFT_KEY);
+    sessionStorage.removeItem(DRAFT_KEY);
   }
   if (pendingAnswer && pendingAnswer.answer !== answer.trim()) pendingAnswer = null;
   answerStatus.textContent = '';
@@ -407,7 +426,7 @@ answerForm.addEventListener('submit', async (event) => {
   try {
     const nextProgress = await saveInterviewAnswer(pendingAnswer);
     recordInterviewEvent('answer_submit', pendingAnswer.questionKey, 'answer_send');
-    localStorage.removeItem(DRAFT_KEY);
+    sessionStorage.removeItem(DRAFT_KEY);
     pendingAnswer = null;
     answerInput.value = '';
     render(nextProgress);
@@ -489,17 +508,21 @@ contactForm.addEventListener('submit', async (event) => {
   }
 });
 
-initializeInterviewSession()
-  .then((nextProgress) => {
-    if (!nextProgress) throw new Error('신청 화면을 준비하지 못했어요.');
-    if (nextProgress.nextStep?.kind !== 'consent' && nextProgress.nextStep?.kind !== 'complete') {
-      const stepKey = nextProgress.nextStep?.kind === 'profile'
-        ? nextProgress.nextStep.key
-        : nextProgress.nextStep?.kind === 'question'
+if (hasInterviewConsent()) {
+  initializeInterviewSession()
+    .then((nextProgress) => {
+      if (!nextProgress) throw new Error('신청 화면을 준비하지 못했어요.');
+      if (nextProgress.nextStep?.kind !== 'consent' && nextProgress.nextStep?.kind !== 'complete') {
+        const stepKey = nextProgress.nextStep?.kind === 'profile'
           ? nextProgress.nextStep.key
-          : nextProgress.nextStep?.kind;
-      recordInterviewEvent('resume', stepKey, 'resume');
-    }
-    render(nextProgress);
-  })
-  .catch((error) => showFatalError(`${error.message} 페이지를 새로고침해 다시 시도해주세요.`));
+          : nextProgress.nextStep?.kind === 'question'
+            ? nextProgress.nextStep.key
+            : nextProgress.nextStep?.kind;
+        recordInterviewEvent('resume', stepKey, 'resume');
+      }
+      render(nextProgress);
+    })
+    .catch((error) => showFatalError(`${error.message} 페이지를 새로고침해 다시 시도해주세요.`));
+} else {
+  renderConsent();
+}

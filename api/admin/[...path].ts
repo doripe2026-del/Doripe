@@ -12,7 +12,7 @@ import { DELETE as placesDELETE, GET as placesGET, PATCH as placesPATCH, POST as
 import { POST as scrapSubmissionsPOST } from "../../src/admin-routes/admin/scrapSubmissions.js";
 import { GET as statsGET } from "../../src/admin-routes/admin/stats.js";
 import { GET as tagsGET, POST as tagsPOST } from "../../src/admin-routes/admin/tags.js";
-import { runRoute } from "../../src/admin-server/vercelAdapter.js";
+import { runRoute, setAdminResponseSecurityHeaders } from "../../src/admin-server/vercelAdapter.js";
 
 export const config = {
   api: {
@@ -30,6 +30,7 @@ function routePath(req: VercelRequest): string {
 }
 
 export default function handler(req: VercelRequest, res: VercelResponse) {
+  setAdminResponseSecurityHeaders(res);
   switch (routePath(req)) {
     case "campaigns":
       return runRoute(req, res, { GET: campaignsGET, POST: campaignsPOST });

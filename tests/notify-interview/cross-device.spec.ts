@@ -17,7 +17,12 @@ function progress(
   consentedAt: string | null = "2026-08-01T00:00:00.000Z",
 ) {
   return {
-    session: { id: "11111111-1111-4111-8111-111111111111", status: "started", consentedAt },
+    session: {
+      id: "11111111-1111-4111-8111-111111111111",
+      status: "started",
+      consentedAt,
+      ageConfirmed14Plus: consentedAt !== null,
+    },
     nextStep,
     profileSteps,
     questions,
@@ -31,11 +36,16 @@ async function fulfillJson(route: Route, body: unknown, status = 200) {
   await route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
 }
 
-async function mockInterview(page: Page, gates: { start?: Promise<void>; answer?: Promise<void> } = {}) {
+async function mockInterview(
+  page: Page,
+  gates: { start?: Promise<void>; answer?: Promise<void> } = {},
+  observedActions: string[] = [],
+) {
   const savedProfile: Record<string, string> = {};
   const savedAnswers: Array<Record<string, string>> = [];
   await page.route("**/api/interview/**", async (route) => {
     const action = new URL(route.request().url()).pathname.split("/").at(-1);
+    if (action) observedActions.push(action);
     if (action === "events") return route.fulfill({ status: 204, body: "" });
     if (action === "start") {
       await gates.start;
@@ -70,6 +80,14 @@ async function mockInterview(page: Page, gates: { start?: Promise<void>; answer?
     }
     if (action === "complete") return fulfillJson(route, progress({ kind: "complete" }, savedAnswers, savedProfile));
     return fulfillJson(route, { error: { message: "unexpected action" } }, 404);
+  });
+}
+
+async function seedConsentedSession(page: Page) {
+  await page.addInitScript(() => {
+    const sessionId = "11111111-1111-4111-8111-111111111111";
+    localStorage.setItem("doripe_interview_session_id", sessionId);
+    localStorage.setItem("doripe_interview_consent_v1", sessionId);
   });
 }
 
@@ -152,6 +170,7 @@ test("the deep interview completes inside one responsive Doripe chat", async ({ 
   await expectNoViewportOverflow(page);
 
   await page.locator("#interview-consent").check();
+  await page.locator("#age-confirmation-14-plus").check();
   await page.locator("#consent-submit").click();
   await expect(page.locator('[data-screen="profile"]')).toBeVisible();
   await page.locator(".profile-option").first().click();
@@ -169,6 +188,13 @@ test("the deep interview completes inside one responsive Doripe chat", async ({ 
     "일주일에 외출 약속을 몇 번 잡나요?",
   ]);
   await page.locator("#answer-input").fill("주 2회 정도");
+  await expect.poll(() => page.evaluate(() => ({
+    local: localStorage.getItem("doripe_interview_draft"),
+    session: sessionStorage.getItem("doripe_interview_draft"),
+  }))).toEqual({
+    local: null,
+    session: JSON.stringify({ questionKey: "q01", answer: "주 2회 정도" }),
+  });
   await page.locator("#answer-input").press("Enter");
   await expect(page.locator("#question-progress-text")).toHaveText("2 / 13");
   await expect(questionScreen.locator(".message--user")).toHaveText([
@@ -222,14 +248,75 @@ test("the deep interview completes inside one responsive Doripe chat", async ({ 
   await page.locator("#launch-consent").check();
   await page.locator("#contact-submit").click();
   await expect(page.locator('[data-screen="complete"]')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("doripe_interview_draft"))).toBeNull();
   await expect(page.locator(".message--complete")).toContainText("소중한 답변 고마워요 🙂");
   await expectNoViewportOverflow(page);
   expect(pageErrors).toEqual([]);
 });
 
+test("a fresh visitor is not identified or tracked before consent", async ({ page }) => {
+  const observedActions: string[] = [];
+  await page.addInitScript(() => {
+    const originalRandomUUID = crypto.randomUUID.bind(crypto);
+    let randomUUIDCalls = 0;
+    Object.defineProperty(window, "__doripeRandomUUIDCalls", {
+      get: () => randomUUIDCalls,
+    });
+    Object.defineProperty(crypto, "randomUUID", {
+      configurable: true,
+      value: () => {
+        randomUUIDCalls += 1;
+        return originalRandomUUID();
+      },
+    });
+  });
+  await mockInterview(page, {}, observedActions);
+
+  await page.goto("/notify", { waitUntil: "networkidle" });
+
+  await expect(page.locator('[data-screen="consent"]')).toBeVisible();
+  expect(observedActions).toEqual([]);
+  expect(await page.evaluate(() => localStorage.getItem("doripe_interview_session_id"))).toBeNull();
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("doripe_interview_event")))).toEqual([]);
+  expect(await page.evaluate(() => (window as Window & { __doripeRandomUUIDCalls: number }).__doripeRandomUUIDCalls)).toBe(0);
+});
+
+test("consent starts the session before it records consent", async ({ page }) => {
+  const observedActions: string[] = [];
+  await mockInterview(page, {}, observedActions);
+  await page.goto("/notify", { waitUntil: "networkidle" });
+
+  await page.locator("#interview-consent").check();
+  await page.locator("#age-confirmation-14-plus").check();
+  await page.locator("#consent-submit").click();
+  await expect(page.locator('[data-screen="profile"]')).toBeVisible();
+
+  expect(observedActions.slice(0, 2)).toEqual(["start", "consent"]);
+  const consentState = await page.evaluate(() => ({
+    sessionId: localStorage.getItem("doripe_interview_session_id"),
+    consentMarker: localStorage.getItem("doripe_interview_consent_v1"),
+  }));
+  expect(consentState.sessionId).toMatch(/^[0-9a-f-]{36}$/);
+  expect(consentState.consentMarker).toBe(consentState.sessionId);
+});
+
+test("only a session with a consent marker resumes automatically", async ({ page }) => {
+  const observedActions: string[] = [];
+  await page.addInitScript(() => {
+    localStorage.setItem("doripe_interview_session_id", "11111111-1111-4111-8111-111111111111");
+  });
+  await mockInterview(page, {}, observedActions);
+
+  await page.goto("/notify", { waitUntil: "networkidle" });
+
+  await expect(page.locator('[data-screen="consent"]')).toBeVisible();
+  expect(observedActions).toEqual([]);
+});
+
 test("the accumulated region step stays entirely inside a short desktop viewport", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-chrome", "This regression covers a short desktop browser window.");
   await page.setViewportSize({ width: 1280, height: 720 });
+  await seedConsentedSession(page);
   await mockRegionProfileStep(page);
   await page.goto("/notify", { waitUntil: "networkidle" });
   await expect(page.locator('[data-screen="profile"]')).toBeVisible();
@@ -262,6 +349,7 @@ test("the accumulated region step stays entirely inside a short desktop viewport
 
 test("a Doripe typing bubble is visible while the interview is loading", async ({ page }) => {
   const start = deferred();
+  await seedConsentedSession(page);
   await mockInterview(page, { start: start.promise });
 
   await page.goto("/notify", { waitUntil: "domcontentloaded" });
@@ -280,6 +368,7 @@ test("the current conversation stays visible with typing dots while an answer is
   await mockInterview(page, { answer: answer.promise });
   await page.goto("/notify", { waitUntil: "networkidle" });
   await page.locator("#interview-consent").check();
+  await page.locator("#age-confirmation-14-plus").check();
   await page.locator("#consent-submit").click();
   await page.locator(".profile-option").first().click();
 
